@@ -2,6 +2,8 @@
 
 > 源码基线：apache/flink @ `46cbe8bc9d9`（github.com/apache/flink，Flink 1.19-SNAPSHOT）；GFV 三仓：`zhang-jianq/gluten @ 23ca6922`、`zhang-jianq/velox4j @ 6cc1346`、`zhang-jianq/velox @ 696b88b5`。
 
+在线阅读：[知识库目录页](https://zhang-jianq.github.io/flink-sql-planner-notes/)。每个章节页面的末尾都有章节导航，可以跳转到其他章节。
+
 ## 双受众策略（重要约定）
 
 两种产物各司其职，分别服务 AI 与人：
@@ -13,15 +15,15 @@
 
 ## 章节
 
-| 章节 | 目录 | 内容 | 配图 |
-|---|---|---|---|
-| 00 总览 | `00-总览/` | 进程与集群、四个阶段、Calcite 角色、四层计划产物、GFV 两端接管 | 总览框架图 |
-| 01 解析与校验链 | `01-SQL解析与校验链/` | parse → validate → Operation/RelNode；贯穿示例；GFV 加载替换机制 | 框架图、类图、时序图、GFV 参与地图、类加载判定图；交互组件：五步走 |
-| 02 逻辑优化与物理规则 | `02-逻辑优化与物理规则/` | FlinkStreamProgram、逻辑/物理优化分界、Hep/Volcano、trait 体系；贯穿示例四步走 | 框架图、类图、时序图；交互组件：优化四步走 |
-| 03 ExecNode 体系与计划持久化 | `03-ExecNode体系与计划持久化/` | ExecNode → Transformation → JobGraph；JSON plan；GFV 核心接管点 | 链路框架图、ExecNode 类图、GFV 运行时序列图、翻译三步走 |
-| 04 Changelog 推导与 Sink 协商 | `04-Changelog推导与Sink协商/` | trait 传播、upsert keys、修正算子 | 协商决策流图、三 sink 对照 |
-| 05 类型系统与时间属性 | `05-类型系统与时间属性/` | LogicalType 权威与四投影、时间属性出生/传播/物化、watermark 节点、GFV 类型映射 | 类型体系投影图、物化决策流图；交互组件：时间属性命运走读 |
-| 06 内置函数面与校验期改写 | `06-内置函数面与校验期改写/` | 函数五形态与 198 内置、双算子表与四级查找、TypeInference、校验期改写、GFV 表达式翻译 | 函数名解析链图、表达式翻译三段接力图；交互组件：函数名解析走读 |
+| 章节 | 目录 | 内容 | 配图 | 网页 |
+|---|---|---|---|---|
+| 00 总览 | `00-总览/` | 进程与集群、四个阶段、Calcite 角色、四层计划产物、GFV 两端接管 | 总览框架图 | [阅读](https://zhang-jianq.github.io/flink-sql-planner-notes/00-总览/site/html/00-总览：编译期与运行期.html) |
+| 01 解析与校验链 | `01-SQL解析与校验链/` | parse → validate → Operation/RelNode；贯穿示例；GFV 加载替换机制 | 框架图、类图、时序图、GFV 参与地图、类加载判定图；交互组件：五步走 | [阅读](https://zhang-jianq.github.io/flink-sql-planner-notes/01-SQL解析与校验链/site/html/01-SQL解析与校验链.html) |
+| 02 逻辑优化与物理规则 | `02-逻辑优化与物理规则/` | FlinkStreamProgram、逻辑/物理优化分界、Hep/Volcano、trait 体系；贯穿示例四步走 | 框架图、类图、时序图；交互组件：优化四步走 | [阅读](https://zhang-jianq.github.io/flink-sql-planner-notes/02-逻辑优化与物理规则/site/html/02-逻辑优化与物理规则.html) |
+| 03 ExecNode 体系与计划持久化 | `03-ExecNode体系与计划持久化/` | ExecNode → Transformation → JobGraph；JSON plan；GFV 核心接管点 | 链路框架图、ExecNode 类图、GFV 运行时序列图、翻译三步走 | [阅读](https://zhang-jianq.github.io/flink-sql-planner-notes/03-ExecNode体系与计划持久化/site/html/03-ExecNode体系与计划持久化.html) |
+| 04 Changelog 推导与 Sink 协商 | `04-Changelog推导与Sink协商/` | trait 传播、upsert keys、修正算子 | 协商决策流图、三 sink 对照 | [阅读](https://zhang-jianq.github.io/flink-sql-planner-notes/04-Changelog推导与Sink协商/site/html/04-Changelog推导与Sink协商.html) |
+| 05 类型系统与时间属性 | `05-类型系统与时间属性/` | LogicalType 权威与四投影、时间属性出生/传播/物化、watermark 节点、GFV 类型映射 | 类型体系投影图、物化决策流图；交互组件：时间属性命运走读 | [阅读](https://zhang-jianq.github.io/flink-sql-planner-notes/05-类型系统与时间属性/site/html/05-类型系统与时间属性.html) |
+| 06 内置函数面与校验期改写 | `06-内置函数面与校验期改写/` | 函数五形态与 198 内置、双算子表与四级查找、TypeInference、校验期改写、GFV 表达式翻译 | 函数名解析链图、表达式翻译三段接力图；交互组件：函数名解析走读 | [阅读](https://zhang-jianq.github.io/flink-sql-planner-notes/06-内置函数面与校验期改写/site/html/06-内置函数面与校验期改写.html) |
 
 ## 每章目录的文件约定
 

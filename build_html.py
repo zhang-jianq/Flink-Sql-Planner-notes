@@ -25,6 +25,8 @@ CHROME = "/tmp/opencode/chrome-nosandbox"
 FIG_RE = re.compile(r"<!--\s*fig:\s*([^|]+?)\s*\|\s*(.+?)\s*-->")
 WID_RE = re.compile(r"<!--\s*widget:\s*(.+?)\s*-->")
 HEAD_RE = re.compile(r"<(h[23])([^>]*)>(.*?)</\1>", re.S)
+TITLE_RE = re.compile(r"<title>(.*?)</title>", re.S)
+CHAPTER_DIR = "site/html"
 
 ENHANCE_CSS = """<style id="docs-enhance">
 html{scroll-behavior:smooth}
@@ -217,6 +219,44 @@ FIG_VIEWER_JS = """<script>
 })();
 </script>"""
 
+CHAPTER_NAV_CSS = """<style id="docs-chapnav">
+#chapter-nav{margin:56px 0 8px;padding:18px 20px;background:#fbf9f5;border:1px solid #e7e2d8;border-radius:12px;font-size:14px;line-height:1.6}
+#chapter-nav .cn-title{font-weight:700;color:#D97757;font-size:14px;margin:0;padding:0 0 10px;border-bottom:1px solid #eee}
+#chapter-nav ol{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px}
+#chapter-nav a{display:block;padding:6px 10px;border-radius:8px;color:#57606a;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chapter-nav a:hover{background:#efe9e1;color:#D97757}
+#chapter-nav .cn-num{display:inline-block;min-width:28px;color:#D97757;font-weight:700;font-size:12.5px;font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace}
+#chapter-nav .cn-cur{display:block;padding:6px 10px;border-radius:8px;background:#f3e3da;color:#D97757;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chapter-nav .cn-home{display:inline-block;margin-top:12px;padding:5px 12px;border:1px solid #e7e2d8;border-radius:8px;background:#fff;color:#57606a;text-decoration:none}
+#chapter-nav .cn-home:hover{color:#D97757;border-color:#D97757}
+</style>"""
+
+
+def add_chapter_nav(html: str, page: pathlib.Path) -> str:
+    """Append the cross-chapter navigation block at the end of the page."""
+    root = pathlib.Path(__file__).resolve().parent
+    html = re.sub(r'<style id="docs-chapnav">.*?</style>\n?', "", html, flags=re.S)
+    html = re.sub(r'<nav id="chapter-nav">.*?</nav>\n?', "", html, flags=re.S)
+    items = []
+    for other in sorted(root.glob(f"*/{CHAPTER_DIR}/*.html")):
+        title = TITLE_RE.search(other.read_text(encoding="utf-8"))
+        text = title.group(1).split("：", 1)[-1].strip() if title else other.stem
+        label = f'<span class="cn-num">{other.parts[-4][:2]}</span>{text}'
+        if other == page.resolve():
+            items.append(f'<li><span class="cn-cur">{label}</span></li>')
+            continue
+        rel = pathlib.Path(os.path.relpath(other, page.parent)).as_posix()
+        items.append(f'<li><a href="{rel}">{label}</a></li>')
+    home = pathlib.Path(os.path.relpath(root / "index.html", page.parent)).as_posix()
+    nav = (
+        f'<nav id="chapter-nav"><div class="cn-title">章节导航</div>'
+        f'<ol>{"".join(items)}</ol>'
+        f'<a class="cn-home" href="{home}">返回目录页</a>'
+        f"</nav>"
+    )
+    html = html.replace("</head>", CHAPTER_NAV_CSS + "\n</head>", 1)
+    return html.replace("</body>", nav + "\n</body>", 1)
+
 
 def build(md_path: str, theme: str = "modern") -> None:
     md = pathlib.Path(md_path).resolve()
@@ -303,6 +343,7 @@ def build(md_path: str, theme: str = "modern") -> None:
     html_dir = base / "html"
     html_dir.mkdir(exist_ok=True)
     final = html_dir / (md.stem + ".html")
+    html = add_chapter_nav(html, final)
     final.write_text(html, encoding="utf-8")
     out_html.unlink(missing_ok=True)
     tmp_md.unlink(missing_ok=True)
