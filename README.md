@@ -4,31 +4,12 @@
 
 ## 双受众策略（重要约定）
 
-两类 MD 各司其职，分别服务 AI 与人：
+两种产物各司其职，分别服务 AI 与人：
 
 | 产物 | 位置 | 受众 | 形态约定 |
 |---|---|---|---|
 | AI 版 `.md` | `ai/` | **AI 阅读**（给模型喂知识） | 纯文本：表格、代码块、文字树；**无图片引用**——图形位置以〔图形｜…〕指针标注（要点在上下文文字），交互组件已线性化为文字步骤 |
-| 人版 `.md` | `site/` | 构建 HTML 的源 | 正文与 AI 版同构，但带占位注释：`<!-- fig: html/imgs/xxx.svg | 说明 -->`、`<!-- widget: html/widgets/xxx.html -->` |
 | `.html` | `site/html/` | **人阅读**（讲解、演示） | 由 `build_html.py` 构建自 site/ 的 MD：baoyu 转换正文 + **转换后注入**图片与交互组件 |
-
-**修改文档时的分工**：知识内容的改动同时落 `ai/` 与 `site/` 两份 MD（内容同构）；`site/` 改完跑构建管线更新 HTML；调图/组件只动 `src/`（drawio）或 `site/html/widgets/` 再重建。
-
-## 构建命令
-
-```bash
-cd <知识库根目录>
-python3 build_html.py <章节目录>/site/<章名>.md [theme]     # 默认 modern
-```
-
-管线内部：MD 占位符 → 临时标记 → `baoyu-markdown-to-html`（`npx tsx`，Chrome 走 `BAOYU_CHROME_PATH=/tmp/opencode/chrome-nosandbox`）→ 回填 `<figure>` 与组件 HTML → **桌面阅读增强** → 落盘 `site/html/<章名>.html`。
-
-桌面增强（管线自带，后续章节自动生效）：
-
-- **宽度**：≥1320px 屏幕显示 240px 目录侧栏 + 正文最宽 ~1100px（不拉满）；900–1320px 正文 960px 居中；窄屏保持移动端排版
-- **代码等宽字体**：`ui-monospace / SF Mono / Menlo / Consolas` 栈（`!important` 压过转换器内联样式）
-- **左侧目录栏**：从 h2/h3 自动生成（含锚点 id、平滑滚动、scroll-spy 当前节高亮、可点击跳转）
-- **图片交互查看器**：所有图渲染在 `.fig-viewer` 容器中——**Ctrl+滚轮**缩放（对准光标，0.2–8×；普通滚轮继续滚动页面）、拖拽平移、双击/⟲ 复位、⛶ 全屏（移动端双指捏合）；容器高度自适应图片宽高比（构建时把 SVG 尺寸烤进 `<img width height>` + `height:auto`，零布局位移）
 
 ## 章节
 
