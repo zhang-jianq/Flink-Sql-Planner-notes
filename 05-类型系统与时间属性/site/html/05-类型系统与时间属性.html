@@ -43,6 +43,17 @@ code,pre{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liber
 .fig-viewer:fullscreen{border-radius:0;background:#fff}
 .fig-viewer:fullscreen .fig-stage{height:100vh !important;min-height:100vh !important}
 </style>
+<style id="docs-chapnav">
+#chapter-nav{margin:56px 0 8px;padding:18px 20px;background:#fbf9f5;border:1px solid #e7e2d8;border-radius:12px;font-size:14px;line-height:1.6}
+#chapter-nav .cn-title{font-weight:700;color:#D97757;font-size:14px;margin:0;padding:0 0 10px;border-bottom:1px solid #eee}
+#chapter-nav ol{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px}
+#chapter-nav a{display:block;padding:6px 10px;border-radius:8px;color:#57606a;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chapter-nav a:hover{background:#efe9e1;color:#D97757}
+#chapter-nav .cn-num{display:inline-block;min-width:28px;color:#D97757;font-weight:700;font-size:12.5px;font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace}
+#chapter-nav .cn-cur{display:block;padding:6px 10px;border-radius:8px;background:#f3e3da;color:#D97757;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chapter-nav .cn-home{display:inline-block;margin-top:12px;padding:5px 12px;border:1px solid #e7e2d8;border-radius:8px;background:#fff;color:#57606a;text-decoration:none}
+#chapter-nav .cn-home:hover{color:#D97757;border-color:#D97757}
+</style>
 </head>
 <body style="padding: 24px; background: #ffffff; max-width: 860px; margin: 0 auto; text-align: left; font-family: -apple-system-font,BlinkMacSystemFont, Helvetica Neue, PingFang SC, Hiragino Sans GB , Microsoft YaHei UI , Microsoft YaHei ,Arial,sans-serif; font-size: 15px; line-height: 2;">
 <nav id="docs-toc"><div class="toc-title">目录</div><a class="toc-h2" href="#toc-0">1. 本篇范围与全景</a><a class="toc-h2" href="#toc-1">2. 类型体系：一个权威与四个投影</a><a class="toc-h2" href="#toc-2">3. 时间属性：类型系统里的幽灵</a><a class="toc-h3" href="#toc-3">3.1 双重表示：两套标记，一处显影</a><a class="toc-h3" href="#toc-4">3.2 出生：三个入口</a><a class="toc-h3" href="#toc-5">3.3 出生即剥离：source 只见过普通时间戳</a><a class="toc-h3" href="#toc-6">3.4 计划里的水位线节点</a><a class="toc-h2" href="#toc-7">4. 物化母法则：转发保留，计算物化</a><a class="toc-h3" href="#toc-8">4.1 真机走读：同一列 ts 的四种命运（/opt/flink 逐字摘录）</a><a class="toc-h3" href="#toc-9">4.2 规则总表（源码行号）</a><a class="toc-h2" href="#toc-10">5. 排查手册</a><a class="toc-h3" href="#toc-11">5.1 典型报错 → 根因</a><a class="toc-h3" href="#toc-12">5.2 语义速查：rowtime vs proctime（编译期能力对照）</a><a class="toc-h3" href="#toc-13">5.3 观察点</a><a class="toc-h2" href="#toc-14">6. 本篇小结</a><a class="toc-h2" href="#toc-15">7. GFV 接入点：第四投影与时间语义换载体</a><a class="toc-h3" href="#toc-16">7.1 类型：第四个投影</a><a class="toc-h3" href="#toc-17">7.2 时间语义：三个对接点</a><a class="toc-h3" href="#toc-18">7.3 真机发现：PROCTIME_MATERIALIZE 是 GFV 的洞</a><a class="toc-h2" href="#toc-19">附录</a><a class="toc-h3" href="#toc-20">附录 A：名词解释</a><a class="toc-h3" href="#toc-21">附录 B：源码索引</a></nav>
@@ -404,5 +415,6 @@ Sink(..., fields=[auction, ts])
   document.querySelectorAll('.fig-viewer').forEach(initViewer);
 })();
 </script>
+<nav id="chapter-nav"><div class="cn-title">章节导航</div><ol><li><a href="../../../00-总览/site/html/00-总览：编译期与运行期.html"><span class="cn-num">00</span>总览</a></li><li><a href="../../../01-SQL解析与校验链/site/html/01-SQL解析与校验链.html"><span class="cn-num">01</span>SQL 解析与校验链</a></li><li><a href="../../../02-逻辑优化与物理规则/site/html/02-逻辑优化与物理规则.html"><span class="cn-num">02</span>逻辑优化与物理规则</a></li><li><a href="../../../03-ExecNode体系与计划持久化/site/html/03-ExecNode体系与计划持久化.html"><span class="cn-num">03</span>ExecNode 体系与计划持久化</a></li><li><a href="../../../04-Changelog推导与Sink协商/site/html/04-Changelog推导与Sink协商.html"><span class="cn-num">04</span>Changelog 推导与 Sink 协商</a></li><li><span class="cn-cur"><span class="cn-num">05</span>类型系统与时间属性</span></li><li><a href="../../../06-内置函数面与校验期改写/site/html/06-内置函数面与校验期改写.html"><span class="cn-num">06</span>内置函数面与校验期改写</a></li></ol><a class="cn-home" href="../../../index.html">返回目录页</a></nav>
 </body>
 </html>
