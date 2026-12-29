@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile>
+  <diagram name="01-解析与AST类图" id="0">
+    <mxGraphModel dx="558" dy="447" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1580" pageHeight="790" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c2" parent="1" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=none;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;rounded=0;align=left;spacingLeft=8;" value="AST 家族（org.apache.calcite.sql ⊕ org.apache.flink.sql.parser）" vertex="1">
+          <mxGeometry height="670" width="730" x="40" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" edge="1" parent="c2" source="c14" target="c6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;jettySize=auto;orthogonalLoop=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0.606;entryDx=0;entryDy=0;" value="">
+          <mxGeometry relative="1" x="-0.01" as="geometry">
+            <Array as="points">
+              <mxPoint x="605" y="80" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c34a" edge="1" parent="c2" source="c30d" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;jettySize=auto;orthogonalLoop=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="c30c" value="">
+          <mxGeometry relative="1" x="-0.6364" as="geometry" />
+        </mxCell>
+        <mxCell id="c34c" edge="1" parent="c2" source="c30c" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;jettySize=auto;orthogonalLoop=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="c30c0" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c30c" parent="c2" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#f5f5f5;fillColor=#f5f5f5;strokeColor=#666666;rounded=0;fontStyle=3;dashed=1;" value="&amp;laquo;Calcite&amp;raquo;&#10;SqlCreate" vertex="1">
+          <mxGeometry height="30" width="150" x="60" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="c30c0" parent="c2" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#f5f5f5;fillColor=#f5f5f5;strokeColor=#666666;rounded=0;fontStyle=3;dashed=1;" value="&amp;laquo;Calcite&amp;raquo;&#10;SqlDdl" vertex="1">
+          <mxGeometry height="30" width="150" x="60" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="c34d" edge="1" parent="c2" source="c30c0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;jettySize=auto;orthogonalLoop=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.882;entryDx=0;entryDy=0;" target="c10" value="">
+          <mxGeometry relative="1" x="-0.056" as="geometry">
+            <Array as="points">
+              <mxPoint x="135" y="237" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c26" parent="c2" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#f5f5f5;fillColor=#f5f5f5;strokeColor=#666666;rounded=0;fontStyle=3;dashed=1;" value="&amp;laquo;Calcite&amp;raquo;&amp;#xa;SqlOperator" vertex="1">
+          <mxGeometry height="30" width="160" x="525" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" parent="c2" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" value="&amp;laquo;interface&amp;raquo;&amp;#xa;ExtendedSqlNode" vertex="1">
+          <mxGeometry height="51" width="200" x="160" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" parent="c24" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="+ validate() : void" vertex="1">
+          <mxGeometry height="21" width="200" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" parent="c2" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#9673a6;rounded=0;fontStyle=1;" value="RichSqlInsert" vertex="1">
+          <mxGeometry height="110" width="220" x="280" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" parent="c20" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="+ getStaticPartitionKVs() · isOverwrite()" vertex="1">
+          <mxGeometry height="21" width="220" y="85" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" parent="c20" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=10;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;" value="" vertex="1">
+          <mxGeometry height="8" width="220" y="77" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" parent="c20" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="- staticPartitions : SqlNodeList&#10;- targetTableID : SqlNode&#10;- extendedKeywords : SqlNodeList" vertex="1">
+          <mxGeometry height="51" width="220" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c34e" edge="1" parent="c2" source="c30h" target="c10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;jettySize=auto;orthogonalLoop=1;entryX=1;entryY=0.817;entryDx=0;entryDy=0;exitX=0;exitY=0.617;exitDx=0;exitDy=0;" value="">
+          <mxGeometry relative="1" x="-0.2748" as="geometry">
+            <Array as="points">
+              <mxPoint x="545" y="220.1" />
+              <mxPoint x="500" y="220.1" />
+              <mxPoint x="500" y="229.9" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c30h" parent="c2" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#f5f5f5;fillColor=#f5f5f5;strokeColor=#666666;rounded=0;fontStyle=1;dashed=1;" value="«Calcite» SqlBasicCall&#10;«表达式/函数调用通用»" vertex="1">
+          <mxGeometry height="30" width="170" x="545" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="c30d" parent="c2" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" value="SqlCreateTable" vertex="1">
+          <mxGeometry height="121" width="230" x="20" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="c30g" parent="c30d" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="+ validate() : void  &amp;laquo;override&amp;raquo;" vertex="1">
+          <mxGeometry height="21" width="230" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c30f" parent="c30d" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=10;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;" value="" vertex="1">
+          <mxGeometry height="8" width="230" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="c30e" parent="c30d" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="- tableName : SqlIdentifier&#10;- columnList : SqlNodeList&#10;- tableConstraints :&#10;      List&lt;SqlTableConstraint&gt;" vertex="1">
+          <mxGeometry height="66" width="230" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c30a" parent="c2" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#f5f5f5;fillColor=#f5f5f5;strokeColor=#9673a6;rounded=0;fontStyle=1;dashed=1;" value="&amp;laquo;Calcite&amp;raquo; SqlInsert" vertex="1">
+          <mxGeometry height="80" width="220" x="280" y="295" as="geometry" />
+        </mxCell>
+        <mxCell id="c30b" parent="c30a" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="- keywords : SqlNodeList&#10;- targetTable / source : SqlNode&#10;- columnList : SqlNodeList" vertex="1">
+          <mxGeometry height="51" width="220" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" parent="c2" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#f5f5f5;fillColor=#f5f5f5;strokeColor=#9673a6;rounded=0;fontStyle=1;dashed=1;" value="&amp;laquo;Calcite&amp;raquo; SqlSelect" vertex="1">
+          <mxGeometry height="96" width="200" x="530" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" parent="c18" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="+ selectList : SqlNodeList&#10;+ from : SqlNode&#10;+ where : SqlNode&#10;+ groupBy : SqlNodeList" vertex="1">
+          <mxGeometry height="66" width="200" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="c2" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#f5f5f5;fillColor=#f5f5f5;strokeColor=#666666;rounded=0;fontStyle=1;dashed=1;" value="&amp;laquo;Calcite&amp;raquo; SqlLiteral" vertex="1">
+          <mxGeometry height="80" width="210" x="500" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" parent="c14" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="+ getValueAs(clazz) : T" vertex="1">
+          <mxGeometry height="21" width="210" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" parent="c14" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=10;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;" value="" vertex="1">
+          <mxGeometry height="8" width="210" y="47" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" parent="c14" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="- value : Comparable" vertex="1">
+          <mxGeometry height="21" width="210" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="c2" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#f5f5f5;fillColor=#f5f5f5;strokeColor=#9673a6;rounded=0;fontStyle=3;dashed=1;" value="&amp;laquo;Calcite&amp;raquo; SqlCall" vertex="1">
+          <mxGeometry height="110" width="230" x="250" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="c10" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="+ getOperator() : SqlOperator&#10;+ getOperandList() : List&lt;SqlNode&gt;" vertex="1">
+          <mxGeometry height="36" width="230" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="c10" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=10;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;" value="" vertex="1">
+          <mxGeometry height="8" width="230" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="c10" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="- operator : SqlOperator&#10;- operandList : List&lt;SqlNode&gt;" vertex="1">
+          <mxGeometry height="36" width="230" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="c2" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#f5f5f5;fillColor=#f5f5f5;strokeColor=#666666;rounded=0;fontStyle=1;dashed=1;" value="&amp;laquo;Calcite&amp;raquo; SqlIdentifier" vertex="1">
+          <mxGeometry height="51" width="200" x="20" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="c8" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="+ names : ImmutableList&lt;String&gt;" vertex="1">
+          <mxGeometry height="21" width="200" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="c2" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#f5f5f5;fillColor=#f5f5f5;strokeColor=#666666;rounded=0;fontStyle=3;dashed=1;" value="&amp;laquo;Calcite&amp;raquo; SqlNode" vertex="1">
+          <mxGeometry height="66" width="220" x="255" y="40" as="geometry">
+            <mxRectangle height="30" width="90" x="255" y="40" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c7" parent="c6" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="+ getKind() : SqlKind&#10;+ getParserPosition() : SqlParserPos" vertex="1">
+          <mxGeometry height="36" width="220" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" parent="1" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=none;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;rounded=0;align=left;spacingLeft=8;" value="org.apache.flink.table.planner.parse（解析）" vertex="1">
+          <mxGeometry height="520" width="730" x="810" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c52" parent="c3" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" value="SetOperationParseStrategy&amp;#xa;&amp;laquo;RESET/HELP/QUIT/CLEAR 同构&amp;raquo;" vertex="1">
+          <mxGeometry height="51" width="210" x="330" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="c53" parent="c52" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="+ convert(stmt) : Operation" vertex="1">
+          <mxGeometry height="21" width="210" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c48" parent="c3" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=3;" value="AbstractRegexParseStrategy" vertex="1">
+          <mxGeometry height="80" width="210" x="330" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="c51" parent="c48" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="# match(stmt) : boolean" vertex="1">
+          <mxGeometry height="21" width="210" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="c50" parent="c48" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=10;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;" value="" vertex="1">
+          <mxGeometry height="8" width="210" y="47" as="geometry" />
+        </mxCell>
+        <mxCell id="c49" parent="c48" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="# pattern : Pattern" vertex="1">
+          <mxGeometry height="21" width="210" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c46" parent="c3" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" value="&amp;laquo;interface&amp;raquo;&amp;#xa;ExtendedParseStrategy" vertex="1">
+          <mxGeometry height="66" width="210" x="330" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c47" parent="c46" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="+ match(stmt) : boolean&#10;+ convert(stmt) : Operation" vertex="1">
+          <mxGeometry height="36" width="210" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c42" parent="c3" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" value="CalciteParser" vertex="1">
+          <mxGeometry height="95" width="250" x="20" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="c45" parent="c42" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="+ parse(sql) : SqlNode&#10;+ parseSqlList(sql) : SqlNodeList" vertex="1">
+          <mxGeometry height="36" width="250" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="c44" parent="c42" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=10;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;" value="" vertex="1">
+          <mxGeometry height="8" width="250" y="47" as="geometry" />
+        </mxCell>
+        <mxCell id="c43" parent="c42" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="- config : SqlParser.Config" vertex="1">
+          <mxGeometry height="21" width="250" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c38" parent="c3" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" value="ExtendedParser" vertex="1">
+          <mxGeometry height="95" width="250" x="20" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="c41" parent="c38" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="+ parse(stmt) : Optional&lt;Operation&gt;" vertex="1">
+          <mxGeometry height="21" width="250" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c40" parent="c38" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=10;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;" value="" vertex="1">
+          <mxGeometry height="8" width="250" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c39" parent="c38" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="- PARSE_STRATEGIES :&#10;      List&lt;ExtendedParseStrategy&gt;" vertex="1">
+          <mxGeometry height="36" width="250" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c34" parent="c3" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" value="ParserImpl" vertex="1">
+          <mxGeometry height="140" width="250" x="20" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c37" parent="c34" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="+ parse(statement) : List&lt;Operation&gt;  (:91)" vertex="1">
+          <mxGeometry height="21" width="250" y="115" as="geometry" />
+        </mxCell>
+        <mxCell id="c36" parent="c34" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=10;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;" value="" vertex="1">
+          <mxGeometry height="8" width="250" y="107" as="geometry" />
+        </mxCell>
+        <mxCell id="c35" parent="c34" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;fontFamily=Helvetica;resizeParent=0;" value="- catalogManager : CatalogManager&#10;- validatorSupplier :&#10;      Supplier&lt;FlinkPlannerImpl&gt;&#10;- calciteParserSupplier :&#10;      Supplier&lt;CalciteParser&gt;" vertex="1">
+          <mxGeometry height="81" width="250" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" edge="1" parent="1" source="c10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;jettySize=auto;orthogonalLoop=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="c6" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" edge="1" parent="1" source="c8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;jettySize=auto;orthogonalLoop=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" target="c6" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c30" edge="1" parent="1" source="c18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;jettySize=auto;orthogonalLoop=1;exitX=0.525;exitY=0;exitDx=0;exitDy=0;entryX=0.826;entryY=1;entryDx=0;entryDy=0;" target="c10" value="">
+          <mxGeometry relative="1" x="0.7195" as="geometry">
+            <Array as="points">
+              <mxPoint x="675" y="470" />
+              <mxPoint x="560" y="470" />
+              <mxPoint x="560" y="330" />
+              <mxPoint x="480" y="330" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c31" edge="1" parent="1" source="c20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;jettySize=auto;orthogonalLoop=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="c30a" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="430" y="485" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c32" edge="1" parent="1" source="c30a" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;jettySize=auto;orthogonalLoop=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.609;entryY=1;entryDx=0;entryDy=0;" target="c10" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c33" edge="1" parent="1" source="c26" target="c10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=diamondThin;endFill=1;endSize=16;startArrow=none;jettySize=auto;orthogonalLoop=1;exitX=0.54;exitY=0;exitDx=0;exitDy=0;entryX=0.957;entryY=1;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" x="-0.1817" as="geometry">
+            <Array as="points">
+              <mxPoint x="651.4" y="320" />
+              <mxPoint x="510" y="320" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c34b" edge="1" parent="1" source="c30d" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;jettySize=auto;orthogonalLoop=1;dashed=1;exitX=0.591;exitY=0.008;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitPerimeter=0;" target="c24" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c54" edge="1" parent="1" source="c34" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=open;endFill=0;endSize=10;dashed=1;strokeColor=#666666;jettySize=auto;orthogonalLoop=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="c38" value="«use»">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c55" edge="1" parent="1" source="c34" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=diamondThin;endFill=1;endSize=16;startArrow=none;jettySize=auto;orthogonalLoop=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="c42" value="«supplier»">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="135" />
+              <mxPoint x="820" y="415" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c56" edge="1" parent="1" source="c38" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=diamondThin;endFill=1;endSize=16;startArrow=none;jettySize=auto;orthogonalLoop=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" target="c46" value="1  -  5">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1100" y="270" />
+              <mxPoint x="1100" y="113" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c57" edge="1" parent="1" source="c48" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;jettySize=auto;orthogonalLoop=1;dashed=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="c46" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c58" edge="1" parent="1" source="c52" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;jettySize=auto;orthogonalLoop=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="c48" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c59" edge="1" parent="1" source="c42" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=open;endFill=0;endSize=10;dashed=1;strokeColor=#666666;jettySize=auto;orthogonalLoop=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="c6" value="«use» 返回类型">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1100" y="415" />
+              <mxPoint x="1100" y="72" />
+              <mxPoint x="405" y="72" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lgA-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=none;strokeColor=#666666;verticalAlign=top;fontStyle=1;fontSize=11;" value="图例" vertex="1">
+          <mxGeometry x="810" y="590" width="500" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="lgA-2" parent="lgA-1" style="rounded=0;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#666666;" value="" vertex="1">
+          <mxGeometry x="16" y="30" width="26" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="lgA-3" parent="lgA-1" style="text;html=1;convertToSvg=1;align=left;verticalAlign=middle;fontSize=11;" value="蓝泳道 = 处理组件包；紫泳道 = AST 数据形态家族（跨 calcite/flink 两包）" vertex="1">
+          <mxGeometry x="50" y="27" width="440" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="lgA-7" parent="lgA-1" style="rounded=0;html=1;convertToSvg=1;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;" value="" vertex="1"><mxGeometry x="16" y="54" width="26" height="14" as="geometry" /></mxCell>
+        <mxCell id="lgA-4" parent="lgA-1" style="text;html=1;convertToSvg=1;align=left;verticalAlign=middle;fontSize=11;" value="灰虚线框 = Calcite 外部类，白盒 = Flink 方言类" vertex="1">
+          <mxGeometry x="50" y="51" width="440" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="lgA-5" parent="lgA-1" style="text;html=1;convertToSvg=1;align=left;verticalAlign=middle;fontSize=11;" value="实线三角 = 继承；虚线三角 = 实现；菱形（整体端）= 组合；虚线开口箭头 = 依赖" vertex="1">
+          <mxGeometry x="50" y="75" width="440" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="lgA-6" parent="lgA-1" style="text;html=1;convertToSvg=1;align=left;verticalAlign=middle;fontSize=11;" value="粗斜体类名 = 抽象类；«interface» = 接口" vertex="1">
+          <mxGeometry x="50" y="99" width="440" height="20" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

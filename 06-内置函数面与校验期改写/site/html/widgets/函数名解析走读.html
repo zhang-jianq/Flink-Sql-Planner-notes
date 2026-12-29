@@ -1,0 +1,108 @@
+<div id="md-steps" class="md-steps">
+<style>
+#md-steps{font-family:Helvetica,"PingFang SC","Microsoft YaHei",Arial,sans-serif;border:1px solid #d0d7de;border-radius:10px;overflow:hidden;margin:22px 0;background:#fff}
+#md-steps .mds-head{background:#f6f8fa;padding:12px 16px;border-bottom:1px solid #d0d7de;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#md-steps .mds-title{font-weight:700;font-size:15px}
+#md-steps .mds-dots{display:flex;gap:6px;margin:0 6px}
+#md-steps .mds-dot{width:10px;height:10px;border-radius:50%;background:#d0d7de;cursor:pointer;transition:background .2s}
+#md-steps .mds-dot.mds-cur{background:#D97757}
+#md-steps .mds-pos{color:#57606a;font-size:13.5px;margin-left:auto}
+#md-steps button{padding:5px 16px;border:1px solid #d0d7de;border-radius:6px;background:#fff;cursor:pointer;font-size:14px;transition:all .15s}
+#md-steps button:hover:not(:disabled){background:#D97757;color:#fff;border-color:#D97757}
+#md-steps button:disabled{opacity:.35;cursor:default}
+#md-steps .mds-card{padding:14px 18px 18px;border-bottom:1px solid #eaeef2}
+#md-steps .mds-card:last-child{border-bottom:none}
+#md-steps .mds-card h4{margin:2px 0 10px;font-size:15.5px}
+#md-steps .mds-lab{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:1px 9px;margin:6px 6px 0 0}
+#md-steps .mds-in{background:#eaf3ea;color:#1b5e20}
+#md-steps .mds-out{background:#f5eaf5;color:#4a2545}
+#md-steps .mds-err{background:#fdeaea;color:#8a1f1f}
+#md-steps pre{background:#f6f8fa;border:1px solid #e5e8eb;border-radius:6px;padding:9px 12px;overflow-x:auto;font-size:12.5px;margin:6px 0;line-height:1.55}
+#md-steps .mds-who{color:#57606a;font-size:13px;margin:4px 0}
+</style>
+<div class="mds-head">
+  <span class="mds-title">贯穿示例：函数名解析走读（可点击）</span>
+  <button id="mds-prev" type="button">&#8592; 上一步</button>
+  <button id="mds-next" type="button">下一步 &#8594;</button>
+  <span class="mds-dots" id="mds-dots"></span>
+  <span class="mds-pos" id="mds-pos"></span>
+</div>
+
+
+<div class="mds-card">
+<h4>① 一次调用的起点：名字只是字符串</h4>
+<span class="mds-lab mds-in">SQL</span> <b>SELECT UPPER('abc')</b>
+<div class="mds-who">① 解析期产出 SqlCall（名字+参数），<b>UPPER 是谁此刻没人知道</b>（01 篇 §2 埋的钩子）；③ 校验期 validator 按名查双表——动态表（FunctionCatalogOperatorTable 桥内置/用户函数）与静态表（FlinkSqlOperatorTable 含 Calcite 标准算子别名）</div>
+<pre>SQL 调用 → ③ lookupOperatorOverloads → { 动态表 → FunctionCatalog, 静态表 }</pre>
+<span class="mds-lab mds-out">实验准备</span> 自编译 MyUpper（返回 "SHADOWED:" 前缀）→ 以下同名注册，看谁赢 →
+</div>
+
+<div class="mds-card">
+<h4>② 命运一：catalog 函数被系统函数无声遮蔽（真机）</h4>
+<span class="mds-lab mds-in">注册</span> <b>CREATE FUNCTION `upper` AS 'MyUpper'</b>（④ catalog 永久函数，与内置 UPPER 同名）
+<pre>Flink SQL> SELECT UPPER('abc');
+| +I |  ABC  |</pre>
+<div class="mds-who"><b>ABC 而不是 SHADOWED:ABC</b>——四级瀑布（①临时系统→②系统→③临时catalog→④catalog）里②系统函数排在④前面，用户函数被<b>无声遮蔽</b>：不报错、无警告。排查"我 CREATE 的函数为什么不生效"先看这里（FunctionCatalog.resolveAmbiguousFunctionReference :670-697）</div>
+</div>
+
+<div class="mds-card">
+<h4>③ 命运二：临时系统函数反遮蔽（真机）</h4>
+<span class="mds-lab mds-in">注册</span> <b>CREATE TEMPORARY SYSTEM FUNCTION `upper` AS 'MyUpper'</b>（① 临时系统函数）
+<pre>Flink SQL> SELECT UPPER('abc');
+| +I |  SHADOWED:ABC  |</pre>
+<div class="mds-who">同一句 SELECT 换了注册级别结果就变——①临时系统排在②系统前面，MyUpper 接管。四级顺序两步走完实证：想覆盖内置，要么<b>改名</b>，要么<b>用 CREATE TEMPORARY SYSTEM FUNCTION</b></div>
+</div>
+
+<div class="mds-card">
+<h4>④ 边界一：名字找到 ≠ 签名过关（真机报错三连）</h4>
+<span class="mds-lab mds-err">类型不匹配</span>（隐式转换已关闭——05 篇）
+<pre>ERROR: Cannot apply 'LPAD' to arguments of type 'LPAD(<BIGINT>, <INTEGER>, <CHAR(1)>)'.
+       Supported form(s): 'LPAD(<CHARACTER>, <INTEGER>, <CHARACTER>)'</pre>
+<span class="mds-lab mds-err">参数个数</span>
+<pre>ERROR: Invalid number of arguments to function 'MOD'. Was expecting 2 arguments</pre>
+<span class="mds-lab mds-err">名字找不到</span>（四级瀑布全 miss）
+<pre>ERROR: No match found for function signature no_such_fn(<NUMERIC>)</pre>
+<div class="mds-who">三类报错 = 三个排查入口：名字查瀑布（§3）、类型查签名族（TypeInference 按 LogicalTypeFamily 匹配）、个数查 ArgumentCount</div>
+</div>
+
+<div class="mds-card">
+<h4>⑤ 边界二：特殊语法的校验有自己的门（真机）</h4>
+<span class="mds-lab mds-in">SQL</span> <b>TUMBLE(TABLE orders, DESCRIPTOR(bidder), INTERVAL '5' MINUTES)</b>（descriptor 指向普通列）
+<pre>ERROR: The window function TUMBLE(...) requires the timecol to be TIMESTAMP or TIMESTAMP_LTZ,
+but is BIGINT.  Besides, the timecol must be a time attribute type in streaming mode.</pre>
+<div class="mds-who">窗口 TVF 的 descriptor 校验（SqlWindowTableFunction.checkTimeColumnDescriptorOperand :243-265）——流模式必须命中 05 篇的幽灵标记 TimeIndicatorRelDataType：先有时间属性（05 篇 §3），才有事件时间窗口（05 篇 §4.1 命运四）</div>
+</div>
+
+<script>
+(function () {
+  var root = document.getElementById("md-steps");
+  if (!root) return;
+  var cards = root.querySelectorAll(".mds-card");
+  var pos = root.querySelector("#mds-pos");
+  var prev = root.querySelector("#mds-prev");
+  var next = root.querySelector("#mds-next");
+  var dotsBox = root.querySelector("#mds-dots");
+  var names = ["① 名字只是字符串", "② catalog 被遮蔽", "③ 临时系统反遮蔽", "④ 签名三连报错", "⑤ TVF 的门"];
+  var dots = [];
+  cards.forEach(function (_, k) {
+    var d = document.createElement("span");
+    d.className = "mds-dot";
+    d.addEventListener("click", function () { show(k); });
+    dotsBox.appendChild(d);
+    dots.push(d);
+  });
+  var i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(cards.length - 1, n));
+    cards.forEach(function (c, k) { c.style.display = (k === i) ? "block" : "none"; });
+    dots.forEach(function (d, k) { d.classList.toggle("mds-cur", k === i); });
+    pos.textContent = "第 " + (i + 1) + " / " + cards.length + " 步：" + (names[i] || "");
+    prev.disabled = i === 0;
+    next.disabled = i === cards.length - 1;
+  }
+  prev.addEventListener("click", function () { show(i - 1); });
+  next.addEventListener("click", function () { show(i + 1); });
+  show(0);
+})();
+</script>
+</div>

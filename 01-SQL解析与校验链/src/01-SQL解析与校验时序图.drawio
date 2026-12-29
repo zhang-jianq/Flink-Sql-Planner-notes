@@ -1,0 +1,104 @@
+<mxfile>
+  <diagram id="seqlayout" name="01-SQL&#35299;&#26512;&#19982;&#26657;&#39564;&#26102;&#24207;&#22270;">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tei" value="TableEnvironmentImpl" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;convertToSvg=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="100" height="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="pi" value="ParserImpl" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;convertToSvg=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="320" y="40" width="100" height="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="ep" value="ExtendedParser" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;convertToSvg=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="600" y="40" width="100" height="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="cp" value="CalciteParser" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;convertToSvg=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="880" y="40" width="100" height="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="sntoc" value="SqlNodeToOperationConversion" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;convertToSvg=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="40" width="100" height="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="fpi" value="FlinkPlannerImpl" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;convertToSvg=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="1440" y="40" width="100" height="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="val" value="FlinkCalciteSqlValidator" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;convertToSvg=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="1720" y="40" width="100" height="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="act0" value="" style="html=1;convertToSvg=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="ep">
+          <mxGeometry x="45" y="140" width="10" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="act1" value="" style="html=1;convertToSvg=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="cp">
+          <mxGeometry x="45" y="300" width="10" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="act2" value="" style="html=1;convertToSvg=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="val">
+          <mxGeometry x="45" y="570" width="10" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="act3" value="" style="html=1;convertToSvg=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="fpi">
+          <mxGeometry x="45" y="450" width="10" height="340" as="geometry" />
+        </mxCell>
+        <mxCell id="act4" value="" style="html=1;convertToSvg=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="sntoc">
+          <mxGeometry x="45" y="400" width="10" height="440" as="geometry" />
+        </mxCell>
+        <mxCell id="act5" value="" style="html=1;convertToSvg=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="pi">
+          <mxGeometry x="45" y="90" width="10" height="800" as="geometry" />
+        </mxCell>
+        <mxCell id="m0" value="sqlQuery(query) / executeSql(stmt)" style="html=1;convertToSvg=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0.5;exitY=0.0865;entryX=0;entryY=0.0;" edge="1" parent="1" source="tei" target="act5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" value="&#9312; parse(statement) &#20808;&#35797;&#23458;&#25143;&#31471;&#21629;&#20196;" style="html=1;convertToSvg=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.0625;entryX=0;entryY=0.0;" edge="1" parent="1" source="act5" target="act0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note2" value="&#21629;&#20013; SET/RESET/HELP/QUIT/CLEAR &#26102;&#65306;&#30452;&#25509;&#36820;&#22238; Operation&#65288;&#26049;&#36335;&#65292;&#21518;&#32493;&#20840;&#37096;&#36339;&#36807;&#65289;" style="shape=note;whiteSpace=wrap;html=1;convertToSvg=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="670" y="210" width="220" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" value="Optional.empty()&#65288;SELECT &#26410;&#21629;&#20013;&#65289;" style="html=1;convertToSvg=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;strokeColor=#999999;fontColor=#999999;exitX=0;exitY=1.0;entryX=1;entryY=0.2;" edge="1" parent="1" source="act0" target="act5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" value="&#9313; parseSqlList(sql)  [:91]" style="html=1;convertToSvg=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.2625;entryX=0;entryY=0.0;" edge="1" parent="1" source="act5" target="act1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m5" value="SqlNode &#26641;&#65288;SqlSelect/SqlCall/...&#65289;" style="html=1;convertToSvg=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;strokeColor=#999999;fontColor=#999999;exitX=0;exitY=1.0;entryX=1;entryY=0.325;" edge="1" parent="1" source="act1" target="act5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m6" value="convert(planner, catalogManager, sqlNode)  [:106]" style="html=1;convertToSvg=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.3875;entryX=0;entryY=0.0;" edge="1" parent="1" source="act5" target="act4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m7" value="validate(sqlNode)  [:115]" style="html=1;convertToSvg=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.1136;entryX=0;entryY=0.0;" edge="1" parent="1" source="act4" target="act3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m8" value="&#9313; PreValidateReWriter &#25913;&#20889; + ExtendedSqlNode.validate" style="html=1;convertToSvg=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.1471;entryX=1;entryY=0.2353;" edge="1" parent="1" source="act3" target="act3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1550" y="540" /><mxPoint x="1550" y="570" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9" value="&#9314; validator.validate(sqlNode) &#35821;&#20041;&#26657;&#39564;&#20027;&#20307;" style="html=1;convertToSvg=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.3529;entryX=0;entryY=0.0;" edge="1" parent="1" source="act3" target="act2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m10" value="&#26597;&#19977;&#24352;&#34920;&#65306;&#34920; / &#20989;&#25968; / &#31867;&#22411;" style="html=1;convertToSvg=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.4167;entryX=1;entryY=0.6667;" edge="1" parent="1" source="act2" target="act2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1830" y="660" /><mxPoint x="1830" y="690" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m11" value="validated SqlNode" style="html=1;convertToSvg=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;strokeColor=#999999;fontColor=#999999;exitX=0;exitY=1.0;entryX=1;entryY=0.7059;" edge="1" parent="1" source="act2" target="act3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m12" value="rel(validated)  [:204]&#65288;toQueryOperation:1383&#65289;" style="html=1;convertToSvg=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.7727;entryX=0;entryY=0.8529;" edge="1" parent="1" source="act4" target="act3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m13" value="RelRoot&#65288;SqlToRel &#23436;&#25104;&#65289;" style="html=1;convertToSvg=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;strokeColor=#999999;fontColor=#999999;exitX=0;exitY=1.0;entryX=1;entryY=0.8864;" edge="1" parent="1" source="act3" target="act4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m14" value="PlannerQueryOperation&#65288;&#20869;&#21547; calciteTree : RelNode&#65289;" style="html=1;convertToSvg=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;strokeColor=#999999;fontColor=#999999;exitX=0;exitY=1.0;entryX=1;entryY=0.9375;" edge="1" parent="1" source="act4" target="act5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m15" value="List&lt;Operation&gt;" style="html=1;convertToSvg=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;strokeColor=#999999;fontColor=#999999;exitX=0;exitY=1.0;entryX=0.5;entryY=0.8558;" edge="1" parent="1" source="act5" target="tei">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note16" value="&#29992;&#25143;&#35843; execute() &#26102;&#65306;&#9316; PlannerBase#translateToRel(:187) &#8594; QueryOperationConverter &#32452;&#35013;&#23436;&#25972; RelNode &#26641; &#8594; &#20248;&#21270;&#22120;&#65288;02 &#31687;&#65289;" style="shape=note;whiteSpace=wrap;html=1;convertToSvg=1;size=14;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="150" y="960" width="220" height="40" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

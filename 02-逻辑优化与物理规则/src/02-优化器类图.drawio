@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="02-优化器类图">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1020" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c2" value="plan/optimize/" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=none;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;rounded=0;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="360" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="CommonSubGraphBasedOptimizer" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=2;" vertex="1" parent="c2">
+          <mxGeometry x="30" y="40" width="300" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="- tableConfig : ReadableConfig&#xa;- isEager : Boolean" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c3">
+          <mxGeometry x="0" y="26" width="300" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="" style="line;strokeWidth=1;fillColor=none;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;" vertex="1" parent="c3">
+          <mxGeometry x="0" y="62" width="300" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="+ optimize(relNodes) : Seq[RelNode]" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c3">
+          <mxGeometry x="0" y="70" width="300" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" value="StreamCommonSubGraphBasedOptimizer" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" vertex="1" parent="c2">
+          <mxGeometry x="30" y="160" width="300" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" value="~ buildProgram() : FlinkChainedProgram" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c7">
+          <mxGeometry x="0" y="26" width="300" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" value="BatchCommonSubGraphBasedOptimizer" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" vertex="1" parent="c2">
+          <mxGeometry x="30" y="240" width="300" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" value="~ buildProgram() : FlinkChainedProgram" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c9">
+          <mxGeometry x="0" y="26" width="300" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="c7" target="c3">
+          <mxGeometry relative="1" as="geometry">
+        </mxGeometry>
+        </mxCell>
+        <mxCell id="c12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="c9" target="c3">
+          <mxGeometry relative="1" as="geometry">
+        </mxGeometry>
+        </mxCell>
+        <mxCell id="c13" value="plan/optimize/program/" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=none;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;rounded=0;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="440" y="40" width="620" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" value="&amp;laquo;interface&amp;raquo;&amp;#xa;FlinkOptimizeProgram[OC]" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" vertex="1" parent="c13">
+          <mxGeometry x="20" y="40" width="280" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" value="+ optimize(input : RelNode,&#xa;    context : OC) : RelNode" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c14">
+          <mxGeometry x="0" y="26" width="280" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" value="FlinkChainedProgram" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" vertex="1" parent="c13">
+          <mxGeometry x="320" y="40" width="280" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" value="- programs : List[&#xa;    (String, FlinkOptimizeProgram)]" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c16">
+          <mxGeometry x="0" y="26" width="280" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" value="" style="line;strokeWidth=1;fillColor=none;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;" vertex="1" parent="c16">
+          <mxGeometry x="0" y="62" width="280" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" value="+ addLast(name, program)" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c16">
+          <mxGeometry x="0" y="70" width="280" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" value="FlinkHepProgram" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" vertex="1" parent="c13">
+          <mxGeometry x="20" y="170" width="180" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" value="(RBO)" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c20">
+          <mxGeometry x="0" y="26" width="180" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" value="FlinkVolcanoProgram" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" vertex="1" parent="c13">
+          <mxGeometry x="220" y="170" width="180" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" value="(CBO)" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c22">
+          <mxGeometry x="0" y="26" width="180" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" value="FlinkGroupProgram" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" vertex="1" parent="c13">
+          <mxGeometry x="420" y="170" width="180" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" value="(组合子)" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c24">
+          <mxGeometry x="0" y="26" width="180" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" value="其余实现（8 个）" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" vertex="1" parent="c13">
+          <mxGeometry x="20" y="240" width="580" height="81" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" value="FlinkDecorrelateProgram / FlinkChangelogModeInferenceProgram（04 篇）&#xa;FlinkRelTimeIndicatorProgram（05 篇）/ FlinkMiniBatchIntervalTraitInitProgram&#xa;FlinkDynamicPartitionPruningProgram（批）等" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c26">
+          <mxGeometry x="0" y="26" width="580" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c16" target="c14">
+          <mxGeometry relative="1" as="geometry">
+        </mxGeometry>
+        </mxCell>
+        <mxCell id="c29" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;dashed=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.2;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="c20" target="c14">
+          <mxGeometry relative="1" as="geometry">
+        </mxGeometry>
+        </mxCell>
+        <mxCell id="c30" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;dashed=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="c22" target="c14">
+          <mxGeometry relative="1" as="geometry">
+        </mxGeometry>
+        </mxCell>
+        <mxCell id="c31" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;dashed=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.8;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="c24" target="c14">
+          <mxGeometry relative="1" as="geometry">
+        </mxGeometry>
+        </mxCell>
+        <mxCell id="c32" value="«8 个实现»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.7;entryDx=0;entryDy=0;" edge="1" parent="1" source="c26" target="c14">
+          <mxGeometry relative="1" as="geometry">
+        </mxGeometry>
+        </mxCell>
+        <mxCell id="c33" value="plan/nodes/physical/" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=none;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;rounded=0;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="40" width="440" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="c34" value="FlinkPhysicalRel" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=2;" vertex="1" parent="c33">
+          <mxGeometry x="20" y="40" width="400" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="c35" value="+ translateToExecNode() : ExecNode&#xa;+ getChangelogMode()" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c34">
+          <mxGeometry x="0" y="26" width="400" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="c36" value="FlinkLogicalCalc" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" vertex="1" parent="c33">
+          <mxGeometry x="20" y="140" width="190" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="c37" value="+ translateToExecNode()" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c36">
+          <mxGeometry x="0" y="26" width="190" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="c38" value="StreamPhysicalCalc" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" vertex="1" parent="c33">
+          <mxGeometry x="230" y="140" width="190" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="c39" value="+ translateToExecNode()" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c38">
+          <mxGeometry x="0" y="26" width="190" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="c40" value="StreamPhysicalRel 继承体系（50+）" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" vertex="1" parent="c33">
+          <mxGeometry x="20" y="220" width="400" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="c41" value="StreamPhysicalJoin / StreamPhysicalSink / ..." style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c40">
+          <mxGeometry x="0" y="26" width="400" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="c42" value="StreamPhysicalCalcRule" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" vertex="1" parent="c33">
+          <mxGeometry x="20" y="280" width="400" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="c43" value="+ convert(FlinkLogicalCalc) → StreamPhysicalCalc" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c42">
+          <mxGeometry x="0" y="26" width="400" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="c44" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="c36" target="c34">
+          <mxGeometry relative="1" as="geometry">
+        </mxGeometry>
+        </mxCell>
+        <mxCell id="c45" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="c38" target="c34">
+          <mxGeometry relative="1" as="geometry">
+        </mxGeometry>
+        </mxCell>
+        <mxCell id="c46" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=block;endFill=0;endSize=14;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="c40" target="c34">
+          <mxGeometry relative="1" as="geometry">
+        </mxGeometry>
+        </mxCell>
+        <mxCell id="c47" value="«produces»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=open;endFill=0;endSize=10;dashed=1;strokeColor=#666666;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c42" target="c38">
+          <mxGeometry relative="1" as="geometry">
+        </mxGeometry>
+        </mxCell>
+        <mxCell id="c48" value="plan/rules/ + plan/trait/" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=none;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;rounded=0;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="430" width="360" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="c49" value="&amp;laquo;object&amp;raquo;&amp;#xa;FlinkStreamRuleSets" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" vertex="1" parent="c48">
+          <mxGeometry x="20" y="40" width="320" height="81" as="geometry" />
+        </mxCell>
+        <mxCell id="c50" value="+ LOGICAL_OPT_RULES / PHYSICAL_OPT_RULES&#xa;+ DEFAULT_REWRITE_RULES&#xa;+ PUSH_FILTER_DOWN_RULES ..." style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c49">
+          <mxGeometry x="0" y="26" width="320" height="51" as="geometry" />
+        </mxCell>
+        <mxCell id="c51" value="&amp;laquo;object&amp;raquo;&amp;#xa;FlinkConventions" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" vertex="1" parent="c48">
+          <mxGeometry x="20" y="160" width="320" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="c52" value="+ LOGICAL / STREAM_PHYSICAL&#xa;  / BATCH_PHYSICAL : Convention" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c51">
+          <mxGeometry x="0" y="26" width="320" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="c53" value="流模式自定义 trait" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" vertex="1" parent="c48">
+          <mxGeometry x="20" y="220" width="320" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="c54" value="FlinkRelDistribution / MiniBatchIntervalTrait&#xa;ModifyKindSetTrait / UpdateKindTrait（04 篇）" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c53">
+          <mxGeometry x="0" y="26" width="320" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="c55" value="FlinkStreamProgram（object，phase 装配）" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=none;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;rounded=0;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="440" y="430" width="620" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="c56" value="&amp;laquo;object&amp;raquo;&amp;#xa;FlinkStreamProgram" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=#ffffff;fillColor=#ffffff;strokeColor=#666666;rounded=0;fontStyle=1;" vertex="1" parent="c55">
+          <mxGeometry x="20" y="40" width="580" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="c57" value="+ SUBQUERY_REWRITE : String&#xa;+ TEMPORAL_JOIN_REWRITE / DECORRELATE&#xa;+ DEFAULT_REWRITE / PREDICATE_PUSHDOWN&#xa;+ LOGICAL / PHYSICAL / PHYSICAL_REWRITE ..." style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c56">
+          <mxGeometry x="0" y="26" width="580" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="c58" value="" style="line;strokeWidth=1;fillColor=none;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;" vertex="1" parent="c56">
+          <mxGeometry x="0" y="92" width="580" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c59" value="+ buildProgram(tableConfig) : FlinkChainedProgram" style="text;html=1;convertToSvg=1;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fontSize=11;resizeParent=0;" vertex="1" parent="c56">
+          <mxGeometry x="0" y="100" width="580" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="c60" value="«create»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;convertToSvg=1;endArrow=open;endFill=0;endSize=10;dashed=1;strokeColor=#666666;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="c56" target="c16">
+          <mxGeometry relative="1" as="geometry">
+        </mxGeometry>
+        </mxCell>
+        <mxCell id="c61" value="图例" style="rounded=0;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=none;strokeColor=#666666;verticalAlign=top;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="430" width="440" height="174" as="geometry" />
+        </mxCell>
+        <mxCell id="c62" value="" style="rounded=0;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#666666;" vertex="1" parent="c61">
+          <mxGeometry x="16" y="30" width="26" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="c63" value="蓝泳道 = 处理组件包" style="text;html=1;convertToSvg=1;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="c61">
+          <mxGeometry x="50" y="27" width="380" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="c64" value="" style="rounded=0;html=1;convertToSvg=1;fillColor=#e1d5e7;strokeColor=#666666;" vertex="1" parent="c61">
+          <mxGeometry x="16" y="54" width="26" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="c65" value="紫泳道 = 物理节点家族包" style="text;html=1;convertToSvg=1;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="c61">
+          <mxGeometry x="50" y="51" width="380" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="c66" value="实线三角 = 继承；虚线三角 = 实现" style="text;html=1;convertToSvg=1;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="c61">
+          <mxGeometry x="50" y="75" width="380" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="c67" value="菱形 = 组合（FlinkChainedProgram 组合 phases）" style="text;html=1;convertToSvg=1;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="c61">
+          <mxGeometry x="50" y="99" width="380" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="c68" value="虚线开口箭头 = 依赖（«create»/«produces»）" style="text;html=1;convertToSvg=1;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="c61">
+          <mxGeometry x="50" y="123" width="380" height="20" as="geometry" />
+        </mxCell>
+</root></mxGraphModel></diagram></mxfile>

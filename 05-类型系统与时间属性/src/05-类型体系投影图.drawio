@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="65bd71144e">
+    <diagram name="05-类型体系投影图" id="0">
+        <mxGraphModel dx="558" dy="447" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="660" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+        <mxCell id="n_declare" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="SQL DDL / Table API 声明层&#10;CREATE TABLE … WATERMARK …&#10;proc AS PROCTIME()" vertex="1"><mxGeometry x="40" y="290" width="210" height="120" as="geometry"/></mxCell>
+        <mxCell id="n_logic" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;" value="LogicalType 家族&#10;（唯一权威 · 38 文件）&#10;LogicalTypeRoot / TypeFamily&#10;TimestampKind 挂在&#10;TIMESTAMP 上（§3）" vertex="1"><mxGeometry x="410" y="260" width="280" height="180" as="geometry"/></mxCell>
+        <mxCell id="n_rel" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="RelDataType&#10;Calcite 编译期投影&#10;时间属性显影：&#10;TIMESTAMP(3) *ROWTIME*" vertex="1"><mxGeometry x="800" y="40" width="250" height="110" as="geometry"/></mxCell>
+        <mxCell id="n_data" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="DataType&#10;连接器 / UDF 面&#10;planner ⇄ external 转换器" vertex="1"><mxGeometry x="800" y="190" width="250" height="110" as="geometry"/></mxCell>
+        <mxCell id="n_internal" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="InternalTypeInfo&#10;→ RowData / BinaryRowData&#10;运行时执行面" vertex="1"><mxGeometry x="800" y="340" width="250" height="110" as="geometry"/></mxCell>
+        <mxCell id="n_velox" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="velox4j Type&#10;GFV 第四投影&#10;精确类匹配 · 无兜底（§7）" vertex="1"><mxGeometry x="800" y="490" width="250" height="110" as="geometry"/></mxCell>
+        <mxCell id="e_d_l" parent="1" source="n_declare" target="n_logic" value="Schema 解析（DefaultSchemaResolver）" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;labelPosition=center;verticalLabelPosition=top;verticalAlign=bottom;" edge="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_l_rel" parent="1" source="n_logic" target="n_rel" value="FlinkTypeFactory（双向）" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;labelBackgroundColor=#ffffff;exitX=1;exitY=0.2;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_l_data" parent="1" source="n_logic" target="n_data" value="DataTypes API" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;labelBackgroundColor=#ffffff;exitX=1;exitY=0.4;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_l_int" parent="1" source="n_logic" target="n_internal" value="序列化器推导" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;labelBackgroundColor=#ffffff;exitX=1;exitY=0.6;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_l_velox" parent="1" source="n_logic" target="n_velox" value="LogicalTypeConverter（GFV）" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;labelBackgroundColor=#ffffff;exitX=1;exitY=0.8;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

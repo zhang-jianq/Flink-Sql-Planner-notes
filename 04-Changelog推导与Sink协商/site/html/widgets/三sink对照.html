@@ -1,0 +1,96 @@
+<div id="md-steps" class="md-steps">
+<style>
+#md-steps{font-family:Helvetica,"PingFang SC","Microsoft YaHei",Arial,sans-serif;border:1px solid #d0d7de;border-radius:10px;overflow:hidden;margin:22px 0;background:#fff}
+#md-steps .mds-head{background:#f6f8fa;padding:12px 16px;border-bottom:1px solid #d0d7de;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#md-steps .mds-title{font-weight:700;font-size:15px}
+#md-steps .mds-dots{display:flex;gap:6px;margin:0 6px}
+#md-steps .mds-dot{width:10px;height:10px;border-radius:50%;background:#d0d7de;cursor:pointer;transition:background .2s}
+#md-steps .mds-dot.mds-cur{background:#D97757}
+#md-steps .mds-pos{color:#57606a;font-size:13.5px;margin-left:auto}
+#md-steps button{padding:5px 16px;border:1px solid #d0d7de;border-radius:6px;background:#fff;cursor:pointer;font-size:14px;transition:all .15s}
+#md-steps button:hover:not(:disabled){background:#D97757;color:#fff;border-color:#D97757}
+#md-steps button:disabled{opacity:.35;cursor:default}
+#md-steps .mds-card{padding:14px 18px 18px;border-bottom:1px solid #eaeef2}
+#md-steps .mds-card:last-child{border-bottom:none}
+#md-steps .mds-card h4{margin:2px 0 10px;font-size:15.5px}
+#md-steps .mds-lab{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:1px 9px;margin:6px 6px 0 0}
+#md-steps .mds-in{background:#eaf3ea;color:#1b5e20}
+#md-steps .mds-out{background:#f5eaf5;color:#4a2545}
+#md-steps .mds-err{background:#fdeaea;color:#8a1f1f}
+#md-steps pre{background:#f6f8fa;border:1px solid #e5e8eb;border-radius:6px;padding:9px 12px;overflow-x:auto;font-size:12.5px;margin:6px 0;line-height:1.55}
+#md-steps .mds-who{color:#57606a;font-size:13px;margin:4px 0}
+</style>
+<div class="mds-head">
+  <span class="mds-title">贯穿示例：五步走（可点击）</span>
+  <button id="mds-prev" type="button">&#8592; 上一步</button>
+  <button id="mds-next" type="button">下一步 &#8594;</button>
+  <span class="mds-dots" id="mds-dots"></span>
+  <span class="mds-pos" id="mds-pos"></span>
+</div>
+
+
+<div class="mds-card">
+<h4>① 同一个查询，天然模式先定（deriveQueryDefaultChangelogMode）</h4>
+<span class="mds-lab mds-in">查询</span> <b>SELECT auction, COUNT(*), MAX(price) FROM orders GROUP BY auction</b>
+<div class="mds-who">初始报价（真机 EXPLAIN CHANGELOG_MODE 所见）：聚合是跳变点——输入全 [I]，聚合输出含更新</div>
+<pre>TableSourceScan [I] → Calc [I] → GroupAggregate [I,UA]（或 I,-U,+U,D retract 形态）</pre>
+<div class="mds-who">upsert key 推导（getUpsertKeys）：group key auction —— 天然唯一键</div>
+<span class="mds-lab mds-out">待协商</span> 以下三种 sink，同一个查询，三种命运 →
+</div>
+
+<div class="mds-card">
+<h4>② 命运一：append-only sink → 报错（真机原文）</h4>
+<span class="mds-lab mds-in">sink 声明</span> filesystem / 早期 Kafka 等：getChangelogMode = insertOnly()（只收 [I]）
+<pre>ERROR: Table sink 'default_catalog.default_database.fs_sink' doesn't support
+consuming update changes which is produced by node GroupAggregate(groupBy=[auction], ...)</pre>
+<div class="mds-who">注意报错<b>点名肇事节点</b>——直接告诉你更新来自哪。出路：换支持 retract/upsert 的 sink，或改写为窗口聚合（窗口 TVF 天然 append-only）</div>
+</div>
+
+<div class="mds-card">
+<h4>③ 命运二：upsert sink → 插 DropUpdateBefore（或直接 upsert 对接）</h4>
+<span class="mds-lab mds-in">sink 声明</span> Kafka upsert topic / 键值存储：getChangelogMode = [I,+U,D]
+<div class="mds-who">协商：upsert key（auction）与 sink DDL 的 PRIMARY KEY 匹配 → 允许省 -U</div>
+<pre>GroupAggregate [I,-U,+U,D] → DropUpdateBefore（丢弃 -U，无状态）→ Sink [I,+U,D]</pre>
+<div class="mds-who">若 key 不匹配（如 join 后推导不出 upsert key）→ 退回 ChangelogNormalize（<b>有状态</b>，按 key 物化上一行还原 -U）——代价从"无状态"变"有状态"</div>
+</div>
+
+<div class="mds-card">
+<h4>④ 命运三：全 retract sink → 直接对接</h4>
+<span class="mds-lab mds-in">sink 声明</span> 支持完整 retract 的 sink：getChangelogMode = [I,-U,+U,D]
+<div class="mds-who">查询能给的 ⊆ sink 能收的 → 无需修正算子</div>
+<pre>GroupAggregate [I,-U,+U,D] → Sink [I,-U,+U,D]     （examine 计划里没有任何伤疤节点）</pre>
+<div class="mds-who">黑盒验厂（真机 blackhole）：GROUP BY 聚合直接通过——归功于 sink 声明的接受面</div>
+</div>
+<script>
+(function () {
+  var root = document.getElementById("md-steps");
+  if (!root) return;
+  var cards = root.querySelectorAll(".mds-card");
+  var pos = root.querySelector("#mds-pos");
+  var prev = root.querySelector("#mds-prev");
+  var next = root.querySelector("#mds-next");
+  var dotsBox = root.querySelector("#mds-dots");
+  var names = ["① 查询天然模式", "② append-only sink", "③ upsert sink", "④ retract sink"];
+  var dots = [];
+  cards.forEach(function (_, k) {
+    var d = document.createElement("span");
+    d.className = "mds-dot";
+    d.addEventListener("click", function () { show(k); });
+    dotsBox.appendChild(d);
+    dots.push(d);
+  });
+  var i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(cards.length - 1, n));
+    cards.forEach(function (c, k) { c.style.display = (k === i) ? "block" : "none"; });
+    dots.forEach(function (d, k) { d.classList.toggle("mds-cur", k === i); });
+    pos.textContent = "第 " + (i + 1) + " / " + cards.length + " 步：" + (names[i] || "");
+    prev.disabled = i === 0;
+    next.disabled = i === cards.length - 1;
+  }
+  prev.addEventListener("click", function () { show(i - 1); });
+  next.addEventListener("click", function () { show(i + 1); });
+  show(0);
+})();
+</script>
+</div>

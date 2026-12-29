@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="drawio" version="26.0.0">
+  <diagram name="01-GFV参与地图">
+    <mxGraphModel dx="960" dy="940" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="920" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="Flink 原样运行（GFV 不参与）" style="swimlane;startSize=26;html=1;convertToSvg=1;swimlaneFillColor=none;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="60" y="40" width="560" height="310" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="① SQL 解析" style="rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="2">
+          <mxGeometry x="20" y="45" width="520" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="② 语义校验" style="rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="2">
+          <mxGeometry x="20" y="115" width="520" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="③ 逻辑/物理优化" style="rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="2">
+          <mxGeometry x="20" y="185" width="520" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="④ changelog 推导" style="rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="2">
+          <mxGeometry x="20" y="255" width="520" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="⑤ ExecNodeGraph 生成&#xa;（覆盖类声明面与原类一致，serde 兼容）" style="rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="60" y="410" width="560" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="⑥ translateToPlanInternal&#xa;15 个覆盖类 → velox4j 计划树 → Gluten 算子" style="rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="60" y="510" width="560" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="⑥' source/sink 工厂分派（不命中可降级回原生）" style="rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="60" y="610" width="560" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="⑦ JobGraph 生成（OffloadedJobGraphGenerator）" style="rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="60" y="700" width="560" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="⑧ TaskManager 运行时&#xa;（StatefulTask → velox C++ 算子链）" style="rounded=1;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="60" y="790" width="560" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="图例" style="rounded=0;whiteSpace=wrap;html=1;convertToSvg=1;fillColor=none;strokeColor=#666666;verticalAlign=top;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="660" y="40" width="240" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="" style="rounded=0;html=1;convertToSvg=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="12">
+          <mxGeometry x="16" y="32" width="26" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="绿 = Flink 原样运行" style="text;html=1;convertToSvg=1;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="12">
+          <mxGeometry x="50" y="30" width="180" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="" style="rounded=0;html=1;convertToSvg=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="12">
+          <mxGeometry x="16" y="60" width="26" height="14" as="geometry" />
+        </mxCell>
+        <mxCell id="16" value="橙 = GFV 接管（可降级项除外）" style="text;html=1;convertToSvg=1;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="12">
+          <mxGeometry x="50" y="58" width="180" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="3" target="4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="4" target="5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="22" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="5" target="6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="23" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="2" target="7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="24" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="7" target="8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="25" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="8" target="9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="26" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="9" target="10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="27" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="10" target="11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,110 @@
+<div id="md-steps" class="md-steps">
+<style>
+#md-steps{font-family:Helvetica,"PingFang SC","Microsoft YaHei",Arial,sans-serif;border:1px solid #d0d7de;border-radius:10px;overflow:hidden;margin:22px 0;background:#fff}
+#md-steps .mds-head{background:#f6f8fa;padding:12px 16px;border-bottom:1px solid #d0d7de;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#md-steps .mds-title{font-weight:700;font-size:15px}
+#md-steps .mds-dots{display:flex;gap:6px;margin:0 6px}
+#md-steps .mds-dot{width:10px;height:10px;border-radius:50%;background:#d0d7de;cursor:pointer;transition:background .2s}
+#md-steps .mds-dot.mds-cur{background:#D97757}
+#md-steps .mds-pos{color:#57606a;font-size:13.5px;margin-left:auto}
+#md-steps button{padding:5px 16px;border:1px solid #d0d7de;border-radius:6px;background:#fff;cursor:pointer;font-size:14px;transition:all .15s}
+#md-steps button:hover:not(:disabled){background:#D97757;color:#fff;border-color:#D97757}
+#md-steps button:disabled{opacity:.35;cursor:default}
+#md-steps .mds-card{padding:14px 18px 18px;border-bottom:1px solid #eaeef2}
+#md-steps .mds-card:last-child{border-bottom:none}
+#md-steps .mds-card h4{margin:2px 0 10px;font-size:15.5px}
+#md-steps .mds-lab{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:1px 9px;margin:6px 6px 0 0}
+#md-steps .mds-in{background:#eaf3ea;color:#1b5e20}
+#md-steps .mds-out{background:#f5eaf5;color:#4a2545}
+#md-steps .mds-err{background:#fdeaea;color:#8a1f1f}
+#md-steps pre{background:#f6f8fa;border:1px solid #e5e8eb;border-radius:6px;padding:9px 12px;overflow-x:auto;font-size:12.5px;margin:6px 0;line-height:1.55}
+#md-steps .mds-who{color:#57606a;font-size:13px;margin:4px 0}
+</style>
+<div class="mds-head">
+  <span class="mds-title">贯穿示例：一列时间属性的命运（可点击）</span>
+  <button id="mds-prev" type="button">&#8592; 上一步</button>
+  <button id="mds-next" type="button">下一步 &#8594;</button>
+  <span class="mds-dots" id="mds-dots"></span>
+  <span class="mds-pos" id="mds-pos"></span>
+</div>
+
+
+<div class="mds-card">
+<h4>① 建表：时间属性的出生（贯穿表 orders_t）</h4>
+<span class="mds-lab mds-in">DDL</span> <b>ts TIMESTAMP(3) + WATERMARK FOR ts AS ts - INTERVAL '5' SECOND + proc AS PROCTIME()</b>
+<div class="mds-who">DDL watermark 让 schema 解析器把 ts 的类型改写为 TimestampType(kind=ROWTIME)；PROCTIME() 计算列的函数返回类型直接是 proctime 标记（必为 TIMESTAMP_LTZ）。source 只见过普通时间戳——标记在 planner 侧，水位线职责在 WatermarkAssigner 节点（§3）</div>
+<pre>ts   → TIMESTAMP(3) *ROWTIME*     （digest 里的幽灵标记）
+proc → TIMESTAMP_LTZ(3) *PROCTIME*</pre>
+<span class="mds-lab mds-out">同一列 ts</span> 以下四种用法，四种命运 →
+</div>
+
+<div class="mds-card">
+<h4>② 命运一：纯转发 → 保留（真机 EXPLAIN 逐字）</h4>
+<span class="mds-lab mds-in">SQL</span> <b>SELECT auction, ts FROM orders_t</b>
+<pre>+- WatermarkAssigner(rowtime=[ts], watermark=[-(ts, 5000:INTERVAL SECOND)])
+   +- TableSourceScan(..., fields=[auction, ts])</pre>
+<div class="mds-who">标记随列一路传播到 sink——sink 列是普通 TIMESTAMP(3)，而 TimestampKind 不参与类型等价，<b>不需要任何 cast</b>，时间戳值直接落地</div>
+</div>
+
+<div class="mds-card">
+<h4>③ 命运二/三：聚合参数 / 分组键 → 物化（真机 EXPLAIN 逐字）</h4>
+<span class="mds-lab mds-in">SQL</span> <b>SELECT auction, MAX(ts) ... GROUP BY auction</b> ｜  <b>SELECT ts, COUNT(*) ... GROUP BY ts</b>
+<pre>+- GroupAggregate(groupBy=[...])
+   +- Exchange(distribution=[hash[...]])
+      +- Calc(select=[CAST(ts AS TIMESTAMP(3)) AS ts])          ← 物化伤疤
+         +- WatermarkAssigner(rowtime=[ts], watermark=[...])</pre>
+<div class="mds-who">凭空多出的 Calc(CAST(...)) 就是物化：rowtime 列被洗成普通 TIMESTAMP(3)——<b>explain 里看到这行 CAST = ts 在此处失去事件时间身份</b>（proctime 则是包 PROCTIME_MATERIALIZE）</div>
+</div>
+
+<div class="mds-card">
+<h4>④ 命运四：窗口 TVF → 语义续命（真机 EXPLAIN 逐字）</h4>
+<span class="mds-lab mds-in">SQL</span> <b>FROM TABLE(TUMBLE(TABLE orders_t, DESCRIPTOR(ts), INTERVAL '5' MINUTES)) GROUP BY auction, window_start, window_end</b>
+<pre>+- GlobalWindowAggregate(..., window=[TUMBLE(...)], changelogMode=[I])
+   +- LocalWindowAggregate(...)
+      +- Calc(select=[..., CAST(window_time AS TIMESTAMP(3) NOT NULL) AS window_time])
+         +- WindowTableFunction(window=[TUMBLE(time_col=[ts], size=[5 min])], changelogMode=[I])</pre>
+<div class="mds-who">窗口 TVF 在 rowtime 上继续工作（time_col=[ts]）；产出的 window_time 列<b>保留标记</b>——但 MAX(window_time) 又把它当聚合参数用，又见一行 CAST 伤疤（续命但不豁免）。窗口聚合输出 [I] append-only（04 篇的 changelog 侧写在此汇合）</div>
+</div>
+
+<div class="mds-card">
+<h4>⑤ 加时赛：union 上转型 → 标记显影（真机 EXPLAIN 逐字）</h4>
+<span class="mds-lab mds-in">SQL</span> <b>SELECT auction, ts FROM orders_t UNION ALL SELECT auction, ts FROM plain_t</b>（plain_t 无 watermark）
+<pre>+- Union(all=[true], union=[auction, ts])
+   :- WatermarkAssigner(rowtime=[ts], ...)
+   +- Calc(select=[auction, CAST(ts AS TIMESTAMP(3) *ROWTIME*) AS ts])   ← 标记显影</pre>
+<div class="mds-who">普通侧被<b>上转型</b>为 rowtime——<b>*ROWTIME* 字样在 explain 里最直接的显影位置就是 CAST 的目标类型</b>。若两侧是 rowtime+proctime 混类 → 报 "Union fields with time attributes requires same types"（§5.1）</div>
+</div>
+
+<script>
+(function () {
+  var root = document.getElementById("md-steps");
+  if (!root) return;
+  var cards = root.querySelectorAll(".mds-card");
+  var pos = root.querySelector("#mds-pos");
+  var prev = root.querySelector("#mds-prev");
+  var next = root.querySelector("#mds-next");
+  var dotsBox = root.querySelector("#mds-dots");
+  var names = ["① 出生", "② 纯转发", "③ 聚合/分组物化", "④ 窗口 TVF 续命", "⑤ union 上转型"];
+  var dots = [];
+  cards.forEach(function (_, k) {
+    var d = document.createElement("span");
+    d.className = "mds-dot";
+    d.addEventListener("click", function () { show(k); });
+    dotsBox.appendChild(d);
+    dots.push(d);
+  });
+  var i = 0;
+  function show(n) {
+    i = Math.max(0, Math.min(cards.length - 1, n));
+    cards.forEach(function (c, k) { c.style.display = (k === i) ? "block" : "none"; });
+    dots.forEach(function (d, k) { d.classList.toggle("mds-cur", k === i); });
+    pos.textContent = "第 " + (i + 1) + " / " + cards.length + " 步：" + (names[i] || "");
+    prev.disabled = i === 0;
+    next.disabled = i === cards.length - 1;
+  }
+  prev.addEventListener("click", function () { show(i - 1); });
+  next.addEventListener("click", function () { show(i + 1); });
+  show(0);
+})();
+</script>
+</div>

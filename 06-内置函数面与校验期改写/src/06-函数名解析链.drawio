@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="65bd71144e">
+    <diagram name="06-函数名解析链" id="0">
+        <mxGraphModel dx="558" dy="447" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1150" pageHeight="760" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+        <mxCell id="n0" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="SQL 函数调用：UPPER('abc')&#10;① 解析期名字只是字符串（01 篇 §2）" vertex="1"><mxGeometry x="420" y="30" width="330" height="70" as="geometry"/></mxCell>
+        <mxCell id="n1" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="③ FlinkCalciteSqlValidator&#10;lookupOperatorOverloads 按名查双表" vertex="1"><mxGeometry x="405" y="150" width="360" height="70" as="geometry"/></mxCell>
+        <mxCell id="n2" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="FunctionCatalogOperatorTable（动态）&#10;每次查找现查 FunctionCatalog&#10;BridgingSqlFunction /&#10;BridgingSqlAggFunction 桥接&#10;（TypeInference MISSING → 不可见）" vertex="1"><mxGeometry x="130" y="290" width="320" height="130" as="geometry"/></mxCell>
+        <mxCell id="n3" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="FlinkSqlOperatorTable（静态单例）&#10;Calcite 标准算子别名（UNION/AND/AS…）&#10;+ Flink 扩展（TUMBLE 等 TVF、JSON 函数族、&#10;CURRENT_TIMESTAMP 动态值）" vertex="1"><mxGeometry x="760" y="290" width="330" height="130" as="geometry"/></mxCell>
+        <mxCell id="n4" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="FunctionCatalog 四级瀑布&#10;① tempSystemFunctions 临时系统&#10;② moduleManager 系统（模块供给）&#10;③ tempCatalogFunctions 临时 catalog&#10;④ catalog 永久&#10;系统函数遮蔽同名用户函数" vertex="1"><mxGeometry x="140" y="490" width="300" height="170" as="geometry"/></mxCell>
+        <mxCell id="n5" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="真机证明（MyUpper 返回 SHADOWED:）&#10;CREATE FUNCTION upper →&#10;SELECT UPPER('abc') = ABC&#10;（用户函数被②系统函数遮蔽）&#10;CREATE TEMPORARY SYSTEM FUNCTION upper&#10;→ SHADOWED:ABC（①临时系统接管）" vertex="1"><mxGeometry x="590" y="490" width="350" height="170" as="geometry"/></mxCell>
+        <mxCell id="e01" parent="1" source="n0" target="n1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e12" parent="1" source="n1" target="n2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e13" parent="1" source="n1" target="n3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e24" parent="1" source="n2" target="n4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e45" parent="1" source="n4" target="n5" value="四级顺序实证" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;labelBackgroundColor=#ffffff;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;labelPosition=center;verticalLabelPosition=top;verticalAlign=bottom;" edge="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

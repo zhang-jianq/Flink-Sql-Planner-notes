@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="65bd71144e">
+    <diagram name="05-时间属性物化决策流" id="0">
+        <mxGraphModel dx="558" dy="447" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1240" pageHeight="640" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+        <mxCell id="n0" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#e1d5e7;strokeColor=#9673a6;" value="时间属性列&#10;TIMESTAMP(3) *ROWTIME* / TIMESTAMP_LTZ(3) *PROCTIME*" vertex="1"><mxGeometry x="460" y="30" width="320" height="70" as="geometry"/></mxCell>
+        <mxCell id="n1" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" value="RelTimeIndicatorConverter 逐节点判定&#10;（time_indicator phase：⑥-2 与 ⑥-3 之间，无规则纯遍历）&#10;母法则：转发保留、计算物化" vertex="1"><mxGeometry x="420" y="160" width="400" height="80" as="geometry"/></mxCell>
+        <mxCell id="o1" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="纯转发（Project 纯引用）&#10;AS / CAST / 窗口函数在豁免名单&#10;→ 保留标记&#10;真机：WatermarkAssigner 保留" vertex="1"><mxGeometry x="30" y="330" width="220" height="140" as="geometry"/></mxCell>
+        <mxCell id="o2" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="窗口 TVF（§4.1 命运四）&#10;窗口语义续命&#10;window_time 标记保留&#10;真机：time_col=[ts]&#10;聚合输出 [I]" vertex="1"><mxGeometry x="270" y="330" width="220" height="140" as="geometry"/></mxCell>
+        <mxCell id="o3" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="interval join / temporal join&#10;事件时间对齐成立&#10;→ 保留&#10;（temporal join 右侧物化&#10;:280-285）" vertex="1"><mxGeometry x="510" y="330" width="220" height="140" as="geometry"/></mxCell>
+        <mxCell id="o4" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#f8cecc;strokeColor=#b85450;" value="表达式计算 / 聚合参数&#10;分组键 / regular join 两侧&#10;→ 物化&#10;真机：&#10;Calc(CAST(ts AS TIMESTAMP(3)))" vertex="1"><mxGeometry x="750" y="330" width="220" height="140" as="geometry"/></mxCell>
+        <mxCell id="o5" parent="1" style="rounded=0;html=1;convertToSvg=1;fillColor=#f8cecc;strokeColor=#b85450;" value="输出到 sink（§4.1）&#10;proctime 收尾：&#10;PROCTIME_MATERIALIZE&#10;rowtime 随时间戳值落地&#10;GFV 洞：§7.3" vertex="1"><mxGeometry x="990" y="330" width="220" height="140" as="geometry"/></mxCell>
+        <mxCell id="e_01" parent="1" source="n0" target="n1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_1_o1" parent="1" source="n1" target="o1" value="纯转发" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;labelBackgroundColor=#ffffff;exitX=0.06;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_1_o2" parent="1" source="n1" target="o2" value="窗口 TVF" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;labelBackgroundColor=#ffffff;exitX=0.28;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_1_o3" parent="1" source="n1" target="o3" value="interval/temporal join" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;labelPosition=right;verticalLabelPosition=middle;verticalAlign=middle;" edge="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_1_o4" parent="1" source="n1" target="o4" value="计算/聚合/join" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;labelBackgroundColor=#ffffff;exitX=0.72;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e_1_o5" parent="1" source="n1" target="o5" value="到 sink" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;convertToSvg=1;endArrow=block;endSize=8;labelBackgroundColor=#ffffff;exitX=0.94;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
