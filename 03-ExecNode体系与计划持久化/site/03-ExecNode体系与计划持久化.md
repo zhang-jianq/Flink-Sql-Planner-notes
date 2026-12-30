@@ -1,7 +1,7 @@
 # Flink SQL 编译与计划生成（三）：ExecNode 体系与计划持久化
 
 > 源码基线：apache/flink @ `46cbe8bc9d9`（github.com/apache/flink，Flink 1.19-SNAPSHOT）；真机验证：/opt/flink 1.19.2。
-> 核心目录：`flink-table-planner/.../plan/nodes/exec/`（体系）、`.../exec/serde/`（序列化）、`flink-table-api-java/.../internal/`（编译计划 API）。
+> 核心目录：`flink-table-planner/.../plan/nodes/exec/`（体系）、`.../exec/serde/`（序列化）、`flink-table-api-java/.../internal/`（编译计划[[4]](#gloss-4) API）。
 > 前置阅读：00 篇《总览》、02 篇《逻辑优化与物理规则》（本篇的输入是 02 篇的出厂产物）。GFV 说明：本环节是 GFV 三仓的**核心接管点**，见 §7。
 
 ## 1. 本篇范围与全景
@@ -22,7 +22,7 @@
 | 图后处理 | 图级 processor（多输入合并/死锁消除等） | ExecNodeGraph → 优化后的图 | pipeline 死锁无法打破（批） |
 | ⑧ 翻译 | 每个 ExecNode 生成 Transformation[[2]](#gloss-2) | ExecNodeGraph → Transformation DAG[[1]](#gloss-1) | codegen 失败（个别节点） |
 
-入口与两条分叉（`PlannerBase.scala`）：普通执行走 `translate()`（:170，`isCompiled=false`）；**编译计划**走 `compilePlan()`（`isCompiled=true`，ExecNode 带稳定 id，可序列化落盘）。
+入口与两条分叉（`PlannerBase.scala`）：普通执行[[5]](#gloss-5)走 `translate()`（:170，`isCompiled=false`）；**编译计划**[[4]](#gloss-4)走 `compilePlan()`（`isCompiled=true`，ExecNode 带稳定 id，可序列化落盘）。
 
 <!-- fig: html/imgs/03-ExecNode链路框架图.svg | 框架图：物理计划 → ExecNodeGraph → Transformation → StreamGraph，含编译计划分叉（蓝=处理组件，紫=数据形态，橙=GFV 边界） -->
 
@@ -289,6 +289,10 @@ GFV 对 Flink 的替换恰好落在 ExecNode 体系的**出口**（`translateToP
 **[2] codegen（代码生成）**：把计划里的表达式在**编译期**直接生成 Java 字节码（Flink 用 Janino 编译器），运行时按字节码执行——比"每行数据解释执行表达式树"快一个量级。发生在 ⑧ 的 translateToPlanInternal 里（§6）。
 
 **[3] serde（序列化/反序列化）**：serialize/deserialize 的合成缩写，工程圈惯用语。本篇 exec/serde/ 包负责把 ExecNodeGraph 与 JSON 互转（§7）——计划持久化的全部基础。
+
+**[4] 编译计划（CompiledPlan）**：把一条 `INSERT` 语句"只编译、不执行"得到的产物——优化完成后得到的 ExecNodeGraph 被序列化成 JSON 保存下来（`compilePlanSql`，SQL 写法是 `COMPILE PLAN FOR …`），之后可以反复执行（`CompiledPlan#execute()`），执行时跳过 parse、validate、optimize，直接从 ExecNodeGraph 往下走。因为计划要落盘并在以后恢复，这条路径下 ExecNode 带稳定 id。目前只支持单条 `INSERT INTO`，批模式不支持。本篇用它拿到 ExecNode 的真实样子（§2.1）并讲解计划持久化（§4）；与之相对的是普通执行（[5]）。
+
+**[5] 普通执行**：平时运行 `INSERT` 语句的方式——调用 `executeSql`（多个 sink 用 `StatementSet#execute`）后，一次走完 parse → validate → optimize → 翻译 → 提交作业；计划只在内存里存在这一次，不落盘，也不能留到下次复用。代码上是 `PlannerBase#translate`（`isCompiled=false`）这条分支（§1）。
 
 ### 附录 B：源码索引
 

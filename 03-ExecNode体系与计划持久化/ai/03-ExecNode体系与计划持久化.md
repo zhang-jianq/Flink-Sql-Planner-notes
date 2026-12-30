@@ -292,6 +292,10 @@ GFV 对 Flink 的替换恰好落在 ExecNode 体系的**出口**（`translateToP
 
 **[3] serde（序列化/反序列化）**：serialize/deserialize 的合成缩写，工程圈惯用语。本篇 exec/serde/ 包负责把 ExecNodeGraph 与 JSON 互转（§7）——计划持久化的全部基础。
 
+**[4] 编译计划（CompiledPlan）**：把一条 `INSERT` 语句"只编译、不执行"得到的产物——优化完成后得到的 ExecNodeGraph 被序列化成 JSON 保存下来（`compilePlanSql`，SQL 写法是 `COMPILE PLAN FOR …`），之后可以反复执行（`CompiledPlan#execute()`），执行时跳过 parse、validate、optimize，直接从 ExecNodeGraph 往下走。因为计划要落盘并在以后恢复，这条路径下 ExecNode 带稳定 id。目前只支持单条 `INSERT INTO`，批模式不支持。本篇用它拿到 ExecNode 的真实样子（§2.1）并讲解计划持久化（§4）；与之相对的是普通执行（[5]）。
+
+**[5] 普通执行**：平时运行 `INSERT` 语句的方式——调用 `executeSql`（多个 sink 用 `StatementSet#execute`）后，一次走完 parse → validate → optimize → 翻译 → 提交作业；计划只在内存里存在这一次，不落盘，也不能留到下次复用。代码上是 `PlannerBase#translate`（`isCompiled=false`）这条分支（§1）。
+
 ### 附录 B：源码索引
 
 | 组件 | 路径（相对 `flink-table/`） |
