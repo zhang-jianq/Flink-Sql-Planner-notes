@@ -114,17 +114,29 @@ changelog 流的两端各有自己的声明方式：
 
 - **第 1 轮：确定变更的种类**（I / U / D）。先由查询给出默认模式，sink 再表态自己接受哪些种类，然后把这个要求逐个节点向下传递。每个节点产出的种类都必须在 sink 接受的范围之内，否则报错，并点名产出该变更的节点。
 - **第 2 轮：确定更新的形态**（是否带 -U）。查询有更新时进行。如果 sink 接受更新但不需要 -U，再比较 sink 声明的主键与查询的 upsert key：相等则要求只保留 +U，不相等则退回要求上游带 -U。
-- **行级分支**：sink 是行级 UPDATE / DELETE 的目标时，走独立的处理流程，最终在 sink 前加上 `RowKindSetter`。
+- **行级分支**：sink 是行级 UPDATE / DELETE 的目标时，走独立的处理流程，见下文。
+
+**行级分支为什么独立。** 行级 UPDATE / DELETE 是直接修改表中已有数据的语句，例如 `DELETE FROM t WHERE k = 1`、`UPDATE t SET c = 5 WHERE k = 1`。数据流中没有"修改"或"删除"这样的动作，只有带行类型的行，所以 Flink 把这类语句实现成一条普通的数据流：
+
+1. **扫描**：从表中读出满足 WHERE 条件的行；
+2. **赋值**（仅 UPDATE 语句）：用一个 Calc 节点填入 SET 子句中的新值；
+3. **打标记**：在 sink 前插入 `RowKindSetter` 算子，给每一行打上行类型。DELETE 语句打 `-D`，UPDATE 语句打 `+U`；
+4. **写入**：由支持行级修改的 sink 在外部系统中执行真正的删除或更新。
+
+标记的规则来自 `CommonExecSink#getTargetRowKind()`，算子由 `applyRowKindSetter` 插入。这条分支不经过上面的两轮协商，原因有四点：
+
+| | 普通写入 | 行级 UPDATE / DELETE |
+|---|---|---|
+| 行类型由谁决定 | 由协商决定：查询的产出与 sink 的接受范围相互比较 | 由语句类型决定：DELETE 语句就是 `-D`，UPDATE 语句就是 `+U` |
+| 查询部分产出的变更 | 聚合、join 等算子会产生更新 | 只有扫描和过滤，产出的全是 `+I` |
+| sink 声明能力的方式 | `getChangelogMode`：能接受哪些变更 | `SupportsRowLevelUpdate` / `SupportsRowLevelDelete`：能执行哪些修改 |
+| 处理发生的时机 | 物理改写阶段（02 篇的 ⑥-4） | 翻译阶段（⑧），此时才插入 `RowKindSetter` |
+
+它与本篇仍有一处关联：执行 UPDATE 时，规划器同样要检查查询的 upsert key 与 sink 主键，确保打了标记的行能按 key 定位到。
 
 图中还有一处容易误解：`ChangelogNormalize` 并不由 sink 协商插入。它在数据源扫描转换时自动包装，条件是数据源为 upsert 数据源，或者变更事件可能重复的 CDC 数据源（`StreamPhysicalTableSourceScanRule`）。
 
-### 2.4 关键子程序
-
-- `deriveQueryDefaultChangelogMode(queryNode)`（程序 :388）：计算"查询天然能给出的默认模式"，作为与 sink 协商的**起点**；
-- **sink 表态**（第一轮 :125-127，第二轮 :819）：`sink.getChangelogMode(...)`，得到 sink 接受的内容；
-- **upsert keys 比对**（:826-831）：`FlinkRelMetadataQuery#getUpsertKeys(sink.getInput)` 得到的 key 与 sink 主键比较，决定能否只保留 +U（§3.2）。
-
-### 2.5 协商结果速查
+### 2.4 协商结果速查
 
 | 查询产出 | sink 接受 | 结果 |
 |---|---|---|
@@ -232,6 +244,16 @@ GFV **不参与 changelog 推导与 sink 协商**——本篇全流程（推导�
 | 非确定性守卫 | `.../optimize/StreamNonDeterministic{UpdatePlanVisitor,PhysicalPlanResolver}.java` |
 | sink abilities | `flink-table-common/.../connector/sink/abilities/` |
 
+`FlinkChangelogModeInferenceProgram.scala` 中的关键方法：
+
+| 方法 | 行号 | 作用 |
+|---|---|---|
+| `deriveQueryDefaultChangelogMode(queryNode, name)` | :388 | 计算查询的默认 changelog 模式，作为协商的起点 |
+| sink 表态 | :125-127（第一轮）、:819（第二轮） | `sink.getChangelogMode(...)`，得到 sink 接受的内容 |
+| upsert keys 比对（`inferSinkRequiredTraits` 内） | :826-831 | 比较 `getUpsertKeys(sink.getInput)` 与 sink 主键，决定能否只保留 `+U` |
+| `createNewNode` | :394-412 | 节点产出的种类不满足要求时，抛出 "doesn't support consuming … changes" |
+
+
 GFV 相关（RowKind 执行载体）：
 
 | 对象 | 位置 |
@@ -244,7 +266,7 @@ GFV 相关（RowKind 执行载体）：
 
 ### 附录 C：真机验证记录
 
-以下输出来自 /opt/flink 1.19.2，用来印证 §2.5 的协商结果。先通过交互组件对比同一个查询写到三种 sink 时的表现：
+以下输出来自 /opt/flink 1.19.2，用来印证 §2.4 的协商结果。先通过交互组件对比同一个查询写到三种 sink 时的表现：
 
 （交互组件内容见 site/html/widgets/，此处为 AI 纯文本版，组件内容已包含在上下文中）
 
