@@ -75,25 +75,34 @@ changelog 流的两端各有自己的声明方式：
 
 ### 2.2 两个 trait 与两条 visitor
 
-`FlinkChangelogModeInferenceProgram.scala`（头注释即定位："An optimize program to infer ChangelogMode for every physical node"）。两个核心 trait：
+协商由 `FlinkChangelogModeInferenceProgram.scala` 实现（头注释的定位是 "An optimize program to infer ChangelogMode for every physical node"）。它的做法是：给每个物理节点带上两个 trait，再用两条 visitor 从 sink 出发把要求逐个节点传递下去。
 
-| Trait（`plan/trait/`） | 语义 | 取值 |
+**两个 trait 属于谁。** 它们都是**计划中每个物理节点**的属性，描述这个节点输出的数据流是什么样的，对应两个维度：
+
+| trait | 回答的问题 | 取值 | 举例 |
+|---|---|---|---|
+| `ModifyKindSetTrait` | 输出中包含哪些**种类**的变更 | I、U、D 的子集 | 纯过滤的查询只有 I；聚合的结果包含 I 和 U |
+| `UpdateKindTrait` | 更新采用哪种**形态** | NONE：没有更新；ONLY_UPDATE_AFTER：只有 +U；BEFORE_AND_AFTER：-U 和 +U 成对出现 | 同样是聚合，可以只发 +U，也可以 -U 和 +U 都发 |
+
+第一个维度回答"有没有更新"，第二个维度回答"更新是什么样子"。节点不产生更新时，第二个 trait 为 NONE。
+
+**两条 visitor 是什么。** visitor（访问者）指一个沿着计划树逐个节点走一遍、对每个节点做处理的对象。两条 visitor 携带的要求不同，所以分成两轮执行：
+
+| | 第一条：`SatisfyModifyKindSetTraitVisitor` | 第二条：`SatisfyUpdateKindTraitVisitor` |
 |---|---|---|
-| `ModifyKindSetTrait` | 节点会产出哪些**修改种类** | I / U / D 的子集 |
-| `UpdateKindTrait` | update 用哪种**形态** | NONE / ONLY_UPDATE_AFTER / BEFORE_AND_AFTER |
+| 向下传递的要求 | 变更的种类（I / U / D） | 更新的形态（是否带 -U） |
+| 起点 | sink：先算出查询的默认模式，再由 `sink.getChangelogMode` 得到 sink 接受的种类（程序 :48 发起，:127 得到起点） | sink：根据 sink 接受的形态，以及 sink 主键与查询的 upsert key 的比较结果得到（:72 发起，:812-848） |
+| 走到每个节点时做什么 | 比较该节点产出的种类与上层要求的种类；不满足就报错，并点名该节点（:394-412）；走到数据源时对照 `ScanTableSource#getChangelogMode`（:333） | 要求只保留 +U 时，节点能自行不发 -U 就直接照办；不能就插入 `DropUpdateBefore`（:691） |
+| 结果记录在哪里 | 写在节点的 `ModifyKindSetTrait` 上 | 写在节点的 `UpdateKindTrait` 上 |
 
-两条 visitor，都从 **sink（计划树的根）**出发向 source 方向递归：
+两条 visitor 都从 sink 走向数据源。之所以需要两条，是因为种类和形态是两个独立的维度：种类不匹配会直接报错，形态不匹配则可以修正，两者的处理方式不同。
 
-```
-① SatisfyModifyKindSetTraitVisitor（程序 :48 从 root 发起）
-   起点：sink 期望模式（tableSink.getChangelogMode(queryDefault)，:127）
-   逐节点把"要求的 ModifyKindSet"写进 trait；source 处对照
-   ScanTableSource#getChangelogMode 校验"提供 vs 要求"（:333）
+**与协商的关系。** 协商就是比较"sink 的要求"和"查询中每个节点能提供的内容"，这两条 visitor 正是完成比较的方式：它们把 sink 的要求逐个节点向下传递，每到一处就比较一次。其中"要求"由上层节点传下来，是 visitor 的参数；"能力"由节点自己声明，记录在它的 trait 上。这就是 2.1 节所说的"每个节点既是客户又是供货方"。`EXPLAIN CHANGELOG_MODE` 输出中每个算子后面的 `changelogMode=[I,UA]` 之类的标记，就是 visitor 走完后留在节点上的 trait。
 
-② SatisfyUpdateKindTraitVisitor（:72 发起，:424 定义）
-   精化 update 形态（ONLY_AFTER vs BEFORE_AND_AFTER）——
-   "只能产 +U 的节点"与"需要 -U 的 sink"之间，决定是否插修正算子
-```
+**用附录 C 的查询 B 举例。** 查询 B 按 `auction` 聚合，计划自上而下是 sink、聚合、Exchange、Calc、扫描。
+
+- **第一轮（种类）**：聚合会产生更新，所以查询产出的种类是 I 和 U。如果 sink 是接受 upsert 流的 Kafka sink，它接受 I、U、D，种类在它的接受范围之内，第一轮通过。于是扫描和 Calc 标为 [I]，聚合标为 [I, U]。如果换成只接受 I 的 filesystem sink，第一轮走到聚合节点时就会发现：上层只接受 I，而聚合产出 U。这时直接报错并点名 `GroupAggregate`，即附录 C 中查询 B′ 的报错。
+- **第二轮（形态）**：sink 接受更新但不需要 -U，并且查询的 upsert key（`auction`）与 sink 的主键相等，于是 sink 要求只保留 +U。这个要求传到聚合节点，聚合节点可以只发 +U，最终标为 [I, UA]，即附录 C 中的真机输出。如果把 sink 换成需要完整回撤流的 sink，第二轮的要求变为带 -U，聚合节点会把 -U 和 +U 都发出来，标记变为 [I, UB, UA]。
 
 ### 2.3 决策流
 
