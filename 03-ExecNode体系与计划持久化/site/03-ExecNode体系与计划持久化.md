@@ -195,28 +195,44 @@ Calcite 的 `StreamPhysicalXxx` 是**查询语义**的终点，但不是**运行
 
 <!-- fig: html/imgs/03-ExecNode类图.svg | 类图：ExecNode 体系（接口/基类/边/图/serde，流批两分支） -->
 
-### 3.1 节点接口
+### 3.1 节点：一个 ExecNode 由哪几部分组成
 
-`ExecNode<T>` 核心方法：
+ExecNodeGraph 由点和边组成：点是 ExecNode（本小节），边是 ExecEdge 以及挂在边上的输入属性（下一小节）。
 
-| 方法 | 语义 |
+一个 ExecNode 可以按"它要回答的问题"拆成六部分：
+
+| 要回答的问题 | 由什么承载 | 对应的方法或字段 |
+|---|---|---|
+| 我是谁 | 节点 id、类型名 | `getId()`；注解 `@ExecNodeMetadata` 中的 `name` 与 `version`，即 §2.1 JSON 里的 `type` |
+| 我要计算什么 | 各节点自己的字段，例如 Calc 的 `projection`、`condition` | 各子类自己定义的字段 |
+| 我的数据从哪里来、有什么要求 | 输入边的列表，以及每一路输入的要求 | 输入边列表与 `getInputProperties()`，见 §3.2 |
+| 我怎样变成运行时算子 | 翻译方法 | `translateToPlanInternal()`，⑧ 的入口 |
+| 我使用什么配置和状态 | 节点级配置、状态描述列表 | `ExecNodeConfig`、`StateMetadata` 列表 |
+| 我怎样展示和保存 | 描述文字、类型元数据 | `getDescription()`（explain 用）；serde 通过 `@ExecNodeMetadata` 完成节点类型注册 |
+
+接口、基类与子类三者各有分工：接口 `ExecNode<T>` 规定节点必须提供上述方法；基类 `ExecNodeBase` 实现所有节点共有的部分，持有输入边列表、节点级配置和状态描述列表；各个 `StreamExecXxx` 子类只添加自己的计算字段和翻译方法。节点的 id 在图内唯一，编译计划下是**稳定 id**（跨执行复用、缓存 key）。
+
+### 3.2 边：ExecEdge 与 InputProperty
+
+点讲完，讲边。这里有两个对象，分工不同：**ExecEdge 回答"谁连到谁、数据怎样交换"**，描述图上的结构；**InputProperty 回答"接收节点对这一路输入有什么要求"**，是挂在接收节点上的约束。
+
+ExecEdge 保存四个字段：
+
+| 字段 | 含义 |
 |---|---|
-| `getId()` | 图内唯一 id；编译计划下为**稳定 id**（跨执行复用、缓存 key） |
-| `getInputProperties()` | 每个输入要求的 `InputProperty`（决定边语义） |
-| `translateToPlanInternal(PlannerBase)` | 生成 Transformation（⑧ 的核心方法） |
-| `getDescription()` | 计划文本（explain 用） |
+| `source` | 输出数据的一方（上游节点） |
+| `target` | 接收数据的一方（下游节点） |
+| `shuffle` | 数据在这一路上的分发方式，如 FORWARD（直传）、HASH（按指定列哈希分发）、BROADCAST（广播） |
+| `exchangeMode` | 数据交换模式，如 PIPELINED（逐条流水传输）、BATCH（攒批后传输） |
 
-基类 `ExecNodeBase` 持有：输入 ExecNode 列表、`ExecNodeConfig`（节点级配置）、`StateMetadata` 列表。声明式元数据：`@ExecNodeMetadata(name="stream-exec-calc", ...)` 注解——serde 与 explain 靠它做节点类型注册（§2.1 JSON 里的 `type` 名即来自此）。
-
-### 3.2 边：ExecEdge + InputProperty
-
-边描述两个节点间的数据流动。目标节点的每个输入挂一个 `InputProperty`（InputProperty.java:81-107）：
+InputProperty 挂在接收节点上，每一路输入对应一个，包含三个属性（InputProperty.java:81-107）：
 
 | 字段 | 取值 | 语义 |
 |---|---|---|
 | `requiredDistribution` | ANY / HASH / BROADCAST / SINGLETON / UNKNOWN | 读取这一路输入时要求的数据分布：ANY 不作要求；HASH 按指定的列哈希分发（带 keys）；BROADCAST 广播到每个实例；SINGLETON 只在单个实例上；UNKNOWN 尚未确定 |
 | `damBehavior` | PIPELINED / END_INPUT / BLOCKING | 输入记录怎样触发本节点的输出：PIPELINED 来一条记录就可能触发输出；END_INPUT 只有上游结束（最后一条记录）才触发输出；BLOCKING 输入记录本身不触发输出，要等这一路输入全部到齐——**死锁检测与多输入合并的依据** |
 | `priority` | int | 这一路输入的读取优先级：数值越小越优先，数值相同则优先级相同 |
+两者的关系：接收节点的第几路输入，就对应第几个 InputProperty。属性提出的是"要求"，边上的 `shuffle` 则是满足这个要求的具体方式。
 
 真机对照（§2.1 JSON）：sink 的 `inputProperties = [{requiredDistribution: UNKNOWN, damBehavior: PIPELINED, priority: 0}]`，边 `shuffle: FORWARD, shuffleMode: PIPELINED`——单链直传的平凡形态。
 
