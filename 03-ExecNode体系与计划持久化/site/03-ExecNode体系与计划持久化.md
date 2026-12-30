@@ -175,9 +175,15 @@ SinkTransformation(name="sink_q")
 
 Calcite 的 `StreamPhysicalXxx` 是**查询语义**的终点，但不是**运行时**的起点。中间插入这一层，动机有三个（每个都对应前两篇见过的限制）：
 
-1. **表达运行时算子所需信息**：物理 rel 是纯代数对象（trait 声明"我要求什么"），但运行时需要**非代数**信息：InputProperty（输入怎么喂数据）、StateMetadata（状态描述）、动态表 spec（source/sink 怎么重建）。
+1. **表达运行时算子所需信息**：物理 rel 是纯代数对象[[6]](#gloss-6)（trait 声明"我要求什么"），但运行时需要**非代数**信息[[7]](#gloss-7)：InputProperty（输入怎么喂数据）、StateMetadata（状态描述）、动态表 spec（source/sink 怎么重建）。
 2. **可持久化**：ExecNode 图序列化成稳定的 JSON（§2.1 真机所见），支持"编译一次，多处执行"——Calcite RelNode 带闭包和上下文，序列化不了。
 3. **可后处理**：图级 processor（多输入合并、死锁消除）在 ExecNode 图上做——既不能在 Calcite 优化器做（它只认代数），也不能在 Transformation 上做（已经绑定运行时算子，改不动了）。
+
+这三类非代数信息各自包含什么（字段名以 Flink 1.19 源码为准）：
+
+- **InputProperty——这一路输入怎样喂数据**：节点的每一路输入挂一个，有三个属性：要求的数据分布、输入记录如何触发输出、读取优先级。各属性的取值见 §3.2。
+- **StateMetadata——状态描述**：有状态的节点用它描述自己用到的状态；会产生双输入或多输入算子的节点，每一路输入各有一条。它有三个属性：`stateIndex` 表示这是第几路输入的状态（从 0 开始）；`stateName` 是状态的名称，如 `join-left-state`、`deduplicate-state`，用来标识不同的状态；`stateTtl` 是状态的保留时间。
+- **动态表 spec——source / sink 怎样重建**：source 和 sink 节点保存的不是连接器对象本身，而是 `DynamicTableSourceSpec` 或 `DynamicTableSinkSpec`，恢复计划时据此重新创建 source 或 sink。spec 里有两部分：一是解析后的表定义（表名、列结构、连接器选项等），二是下推给连接器的能力列表——source 侧如过滤下推、分区下推、列裁剪、watermark 下推，sink 侧如分区写入、覆盖写。sink 的 spec 还带有目标列下标，就是 §2.1 JSON 里的 `targetColumns`。
 
 与前两篇的分工：
 
@@ -208,9 +214,9 @@ Calcite 的 `StreamPhysicalXxx` 是**查询语义**的终点，但不是**运行
 
 | 字段 | 取值 | 语义 |
 |---|---|---|
-| `requiredDistribution` | ANY / HASH / BROADCAST / SINGLETON / UNKNOWN | 输入要求的数据分布（HASH 带 keys） |
-| `damBehavior` | PIPELINED / END_INPUT / BLOCKING | 输入记录如何触发输出——**死锁检测与多输入合并的依据** |
-| `priority` | int | 输入读取优先级 |
+| `requiredDistribution` | ANY / HASH / BROADCAST / SINGLETON / UNKNOWN | 读取这一路输入时要求的数据分布：ANY 不作要求；HASH 按指定的列哈希分发（带 keys）；BROADCAST 广播到每个实例；SINGLETON 只在单个实例上；UNKNOWN 尚未确定 |
+| `damBehavior` | PIPELINED / END_INPUT / BLOCKING | 输入记录怎样触发本节点的输出：PIPELINED 来一条记录就可能触发输出；END_INPUT 只有上游结束（最后一条记录）才触发输出；BLOCKING 输入记录本身不触发输出，要等这一路输入全部到齐——**死锁检测与多输入合并的依据** |
+| `priority` | int | 这一路输入的读取优先级：数值越小越优先，数值相同则优先级相同 |
 
 真机对照（§2.1 JSON）：sink 的 `inputProperties = [{requiredDistribution: UNKNOWN, damBehavior: PIPELINED, priority: 0}]`，边 `shuffle: FORWARD, shuffleMode: PIPELINED`——单链直传的平凡形态。
 
@@ -341,6 +347,10 @@ GFV 对 Flink 的替换恰好落在 ExecNode 体系的**出口**（`translateToP
 **[4] 编译计划（CompiledPlan）**：把一条 `INSERT` 语句"只编译、不执行"得到的产物——优化完成后得到的 ExecNodeGraph 被序列化成 JSON 保存下来（`compilePlanSql`，SQL 写法是 `COMPILE PLAN FOR …`），之后可以反复执行（`CompiledPlan#execute()`），执行时跳过 parse、validate、optimize，直接从 ExecNodeGraph 往下走。因为计划要落盘并在以后恢复，这条路径下 ExecNode 带稳定 id。目前只支持单条 `INSERT INTO`，批模式不支持。本篇用它拿到 ExecNode 的真实样子（§2.1）并讲解计划持久化（§4）；与之相对的是普通执行（[5]）。
 
 **[5] 普通执行**：平时运行 `INSERT` 语句的方式——调用 `executeSql`（多个 sink 用 `StatementSet#execute`）后，一次走完 parse → validate → optimize → 翻译 → 提交作业；计划只在内存里存在这一次，不落盘，也不能留到下次复用。代码上是 `PlannerBase#translate`（`isCompiled=false`）这条分支（§1）。
+
+**[6] 代数对象**：只用关系代数描述"做什么运算"的对象，例如"把这两列相加""按某一列过滤"。它只描述运算本身和输入输出的列结构，不涉及数据怎样到达、状态怎样保存、表怎样连接这些运行细节。本篇里 `StreamPhysicalCalc` 的 `projection`、`condition` 就是代数内容。
+
+**[7] 非代数信息**：关系代数之外、算子在运行时必须知道的信息。本篇讲了三种：这一路输入要求的数据怎样分发和读取（InputProperty）、算子用到的状态有哪些、保留多久（StateMetadata）、source 和 sink 怎样根据表定义重建（动态表 spec）。物理 rel 只能通过 trait 间接声明其中一部分，ExecNode 把它们记录为节点的明确字段。
 
 ### 附录 B：源码索引
 
