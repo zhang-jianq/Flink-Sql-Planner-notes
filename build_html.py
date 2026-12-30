@@ -221,7 +221,7 @@ FIG_VIEWER_JS = """<script>
 
 CHAPTER_NAV_CSS = """<style id="docs-chapnav">
 #chapter-nav{margin:56px 0 8px;padding:18px 20px;background:#fbf9f5;border:1px solid #e7e2d8;border-radius:12px;font-size:14px;line-height:1.6}
-#chapter-nav .cn-title{font-weight:700;color:#D97757;font-size:14px;margin:0;padding:0 0 10px;border-bottom:1px solid #eee}
+#chapter-nav h2{margin:0;padding:0 0 10px;border-bottom:2px solid #E4B1A0;color:#D97757;font-size:18px;font-weight:bold;line-height:1.7}
 #chapter-nav ol{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px}
 #chapter-nav a{display:block;padding:6px 10px;border-radius:8px;color:#57606a;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #chapter-nav a:hover{background:#efe9e1;color:#D97757}
@@ -249,7 +249,7 @@ def add_chapter_nav(html: str, page: pathlib.Path) -> str:
         items.append(f'<li><a href="{rel}">{label}</a></li>')
     home = pathlib.Path(os.path.relpath(root / "index.html", page.parent)).as_posix()
     nav = (
-        f'<nav id="chapter-nav"><div class="cn-title">章节导航</div>'
+        f'<nav id="chapter-nav"><h2>章节导航</h2>'
         f'<ol>{"".join(items)}</ol>'
         f'<a class="cn-home" href="{home}">返回目录页</a>'
         f"</nav>"
@@ -338,12 +338,11 @@ def build(md_path: str, theme: str = "modern") -> None:
             html, k = re.subn(re.escape(mk), frag, html)
         used += k
 
-    html = enhance(html)
-
     html_dir = base / "html"
     html_dir.mkdir(exist_ok=True)
     final = html_dir / (md.stem + ".html")
     html = add_chapter_nav(html, final)
+    html = enhance(html)
     final.write_text(html, encoding="utf-8")
     out_html.unlink(missing_ok=True)
     tmp_md.unlink(missing_ok=True)
