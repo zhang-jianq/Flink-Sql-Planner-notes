@@ -32,7 +32,7 @@
 <div class="mds-card">
 <h4>① 生成：translateToExecNodeGraph（PlannerBase:337 → ExecNodeGraphGenerator:43）</h4>
 <span class="mds-lab mds-in">输入</span> 02 篇出厂的物理计划（trait 齐备）
-<div class="mds-who">每个物理节点调它自带的 translateToExecNode()（02 篇 §7.2 埋的钩子），同时建边</div>
+<div class="mds-who">每个物理节点调它自带的 translateToExecNode()（02 篇 §4.1 埋的钩子），同时建边</div>
 <span class="mds-lab mds-out">输出</span> ExecNodeGraph（StreamExec* DAG，id 从 1 开始）：
 <pre>id=1  StreamExecTableSourceScan(scanTableSource=Spec[orders, datagen])
 id=2  StreamExecCalc(projection=[RexNode...], condition=[RexNode...])
@@ -46,7 +46,7 @@ id=3  StreamExecSink(targetColumns=[[0],[1]], inputChangelogMode=[INSERT])
 <span class="mds-lab mds-in">输入</span> 上一步的 ExecNodeGraph
 <div class="mds-who">本例单链，处理器全部静默通过（多输入合并需要 join/union 等多输入节点才触发）</div>
 <span class="mds-lab mds-out">输出</span> 同一张图（本例无变化）
-<div class="mds-who">真实触发场景（接 02 篇 §2.1 两 sink 语句集）：Join 的两个 hash 输入 → MultipleInputNodeCreationProcessor 评估合并进 StreamExecMultipleInput——两个 source 长在一个算子里的原因；批模式另有 DeadlockBreakupProcessor 打破 pipeline 死锁</div>
+<div class="mds-who">真实触发场景（接 02 篇 §2.4 两 sink 语句集）：遇到 join 这类多输入节点，MultipleInputNodeCreationProcessor 以它为根，把上游可合并的节点与根打包成一个 StreamExecMultipleInput 算子；数据源节点和 Exchange 节点不会被合并进去。批模式另有 DeadlockBreakupProcessor 打破 pipeline 死锁</div>
 <div class="mds-who">注意：这层图级优化<b>不在 Calcite 优化器里</b>（02 篇 phase 流水线完全不感知）——排障"算子怎么被合并"来本层找</div>
 </div>
 

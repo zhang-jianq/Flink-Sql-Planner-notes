@@ -140,7 +140,7 @@ StreamPhysicalSink(table=[sink_q])
 
 ### 2.2 三个变身步骤
 
-**⑦ 生成（translateToExecNodeGraph）**：`ExecNodeGraphGenerator`（exec/ExecNodeGraphGenerator.java:43）递归遍历物理树，对每个节点调它**自带**的 `translateToExecNode()`（02 篇 §3.2 埋的钩子），同时建边：
+**⑦ 生成（translateToExecNodeGraph）**：`ExecNodeGraphGenerator`（exec/ExecNodeGraphGenerator.java:43）递归遍历物理树，对每个节点调它**自带**的 `translateToExecNode()`（02 篇 §4.1 埋的钩子），同时建边：
 
 ```
 StreamPhysicalCalc       → StreamExecCalc(id=2, projection=[RexNode...], condition=[RexNode...])
@@ -154,12 +154,12 @@ StreamPhysicalSink       → StreamExecSink(id=3, targetColumns=[[0],[1]], input
 
 | Processor | 作用 |
 | --- | --- |
-| `MultipleInputNodeCreationProcessor` | 识别可合并的多输入 → `StreamExecMultipleInput`（减少 network shuffle 与算子数） |
+| `MultipleInputNodeCreationProcessor` | 以 join 这类多输入节点为根，把它上游可合并的节点与根打包成一个 `StreamExecMultipleInput` 算子（数据源节点与 Exchange 节点不参与合并） |
 | `DeadlockBreakupProcessor` | 检测 pipeline 死锁（Blocking 边依赖环）并插入 blocking exchange 打破 |
 | `ForwardHashExchangeProcessor` | Forward 与 hash 交换冲突修复 |
 | `DynamicFilteringDependencyProcessor` | 动态过滤依赖的边语义处理 |
 
-进阶示例（接 02 篇 §2.4 的两 sink 语句集）：join 的两个 hash 输入会被评估合并进一个 `StreamExecMultipleInput`——同 task 内直接喂数据，省一次网络 shuffle，这就是"Web UI 里两个 source 长在一个算子里"的答案。
+进阶示例（接 02 篇 §2.4 的两 sink 语句集）：遇到 join 这类有多个输入的节点时，`MultipleInputNodeCreationProcessor` 会以它为根，把上游**可以合并的节点**和根一起打包成一个 `StreamExecMultipleInput` 算子——算子内部直接传递数据，减少算子数量。有两条硬性限制：数据源节点和 Exchange 节点都不能被合并进去，所以需要按 key 做 hash shuffle 的输入仍然经过 Exchange，留在算子之外。批模式另有 `DeadlockBreakupProcessor`，负责打破阻塞式数据交换之间互相等待形成的 pipeline 死锁。
 
 **⑧ 翻译（translateToPlan）**：`ExecNodeTranslator` 逐节点调 `translateToPlanInternal`（普通节点 1:1，Union 等多输入节点 1:N），产出 Transformation：
 
@@ -259,7 +259,7 @@ GFV 相关排障：
 
 | 现象 | 定位 |
 |---|---|
-| Web UI 出现 `gluten-calc`/`exchange-hash` | 覆盖类生效的直接证据（非优化规则变化，02 篇 §9） |
+| Web UI 出现 `gluten-calc`/`exchange-hash` | 覆盖类生效的直接证据（非优化规则变化，02 篇 §7） |
 | source/sink 走了原生（explain 未见 gluten） | 工厂未认领 → 降级（§10.3，查 services 文件与 FACTORY_CLASS_NAMES） |
 | jackson `ClassNotFoundException` / "Flink Table planner could not be found" | 部署层：官方 planner loader jar 没留在 `lib/`（01 篇 §6.3） |
 | 数据/精度/RowKind 表现异常 | 映射载体层（04/05/06 篇 GFV 节） |
