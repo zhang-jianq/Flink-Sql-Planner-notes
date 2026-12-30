@@ -1,7 +1,5 @@
 # Flink SQL 编译与计划生成——知识库目录
 
-> 源码基线：apache/flink @ `46cbe8bc9d9`（github.com/apache/flink，Flink 1.19-SNAPSHOT）；GFV 三仓：`zhang-jianq/gluten @ 23ca6922`、`zhang-jianq/velox4j @ 6cc1346`、`zhang-jianq/velox @ 696b88b5`。
-
 在线阅读：[知识库目录页](https://zhang-jianq.github.io/flink-sql-planner-notes/)。每个章节页面的末尾都有章节导航，可以跳转到其他章节。
 
 ## 双受众策略（重要约定）
