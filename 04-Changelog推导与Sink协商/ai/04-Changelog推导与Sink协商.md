@@ -243,15 +243,3 @@ GFV 相关（RowKind 执行载体）：
 | RowKind 尾列注入 | `gluten 仓 gluten-flink/runtime/.../vectorized/FlinkRowToVLVectorConvertor.java` |
 | C++ 侧对应常量 | `velox 仓 velox/experimental/stateful/RowKind.h`（`kRowKindColumnName`） |
 | sink 覆盖类（保留协商后分派） | `gluten 仓 gluten-flink/planner/.../exec/common/CommonExecSink.java` |
-
-## 系列地图
-
-| 篇 | 位置 | 内容 |
-|---|---|---|
-| 00 总览 | 系列入口 | 进程与集群、四个阶段、Calcite 角色、四层计划产物、GFV 两端接管 |
-| 01 解析与校验链 | 主链第 1 段（parse + validate + 转换为 Operation/RelNode） | 解析与校验链；双轨解析；Calcite 定制 |
-| 02 逻辑优化与物理规则 | 主链第 2 段（optimize） | 逻辑优化与物理规则；流/批两套程序；trait |
-| 03 ExecNode 体系与计划持久化 | 主链第 3 段（ExecNode → Transformation → JobGraph） | ExecNode 体系；JSON plan 持久化；GFV 核心接管点 |
-| **04 Changelog 推导与 Sink 协商**（本篇） | 横切（02 篇 `physical_rewrite` 内） | changelog 推导与 sink 协商 |
-| 05 类型系统与时间属性 | 横切（01 篇校验期 + 02 篇优化期） | 类型系统与时间属性 |
-| 06 内置函数面与校验期改写 | 横切（01 篇校验期 + 03 篇翻译期） | 函数面与校验期改写 |

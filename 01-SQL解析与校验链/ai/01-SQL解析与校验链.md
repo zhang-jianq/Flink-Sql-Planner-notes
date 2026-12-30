@@ -600,15 +600,3 @@ GFV 相关（planner 加载替换）：
 | shadow 总开关 PlannerModule | `gluten 仓 gluten-flink/loader/src/main/java/org/apache/flink/table/planner/loader/PlannerModule.java`                                             |
 | 被覆盖的原生类              | `flink-table-planner-loader/src/main/java/org/apache/flink/table/planner/loader/`（Flink 侧）                                                         |
 | 部署物                      | `/opt/flink/bin/config.sh`（GLUTEN_JAR 前置行）、`/opt/flink/gluten_lib/`（三件套）、`/opt/flink/lib/`（官方 loader jar + gluten-planner 薄 jar） |
-
-## 系列地图
-
-| 篇 | 位置 | 内容 |
-|---|---|---|
-| 00 总览 | 系列入口 | 进程与集群、四个阶段、Calcite 角色、四层计划产物、GFV 两端接管 |
-| **01 解析与校验链**（本篇） | 主链第 1 段（parse + validate + 转换为 Operation/RelNode） | 解析与校验链；双轨解析；Calcite 定制 |
-| 02 逻辑优化与物理规则 | 主链第 2 段（optimize） | 逻辑优化与物理规则；流/批两套程序；trait |
-| 03 ExecNode 体系与计划持久化 | 主链第 3 段（ExecNode → Transformation → JobGraph） | ExecNode 体系；JSON plan 持久化；GFV 核心接管点 |
-| 04 Changelog 推导与 Sink 协商 | 横切（02 篇 `physical_rewrite` 内） | changelog 推导与 sink 协商 |
-| 05 类型系统与时间属性 | 横切（01 篇校验期 + 02 篇优化期） | 类型系统与时间属性 |
-| 06 内置函数面与校验期改写 | 横切（01 篇校验期 + 03 篇翻译期） | 函数面与校验期改写 |

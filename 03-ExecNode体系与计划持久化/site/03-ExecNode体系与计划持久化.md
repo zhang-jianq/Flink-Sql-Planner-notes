@@ -313,15 +313,3 @@ GFV 相关（各仓内相对路径；仓库基线见篇头）：
 | velox4j 计划模型/serde | `velox4j/src/main/java/io/github/zhztheplayer/velox4j/{plan,expression,serde,serializable}/` |
 | C++ stateful 执行 | `velox/velox/experimental/stateful/` |
 | 部署物 | `/opt/flink/bin/config.sh`（GLUTEN_JAR 行）、`/opt/flink/gluten_lib/`、`/opt/flink/lib/` |
-
-## 系列地图
-
-| 篇 | 位置 | 内容 |
-|---|---|---|
-| [00 总览](../../../00-总览/site/html/00-总览：编译期与运行期.html) | 系列入口 | 进程与集群、四个阶段、Calcite 角色、四层计划产物、GFV 两端接管 |
-| [01 解析与校验链](../../../01-SQL解析与校验链/site/html/01-SQL解析与校验链.html) | 主链第 1 段（parse + validate + 转换为 Operation/RelNode） | 解析与校验链；双轨解析；Calcite 定制 |
-| [02 逻辑优化与物理规则](../../../02-逻辑优化与物理规则/site/html/02-逻辑优化与物理规则.html) | 主链第 2 段（optimize） | 逻辑优化与物理规则；流/批两套程序；trait |
-| **03 ExecNode 体系与计划持久化**（本篇） | 主链第 3 段（ExecNode → Transformation → JobGraph） | ExecNode 体系；JSON plan 持久化；GFV 核心接管点 |
-| [04 Changelog 推导与 Sink 协商](../../../04-Changelog推导与Sink协商/site/html/04-Changelog推导与Sink协商.html) | 横切（02 篇 `physical_rewrite` 内） | changelog 推导与 sink 协商 |
-| [05 类型系统与时间属性](../../../05-类型系统与时间属性/site/html/05-类型系统与时间属性.html) | 横切（01 篇校验期 + 02 篇优化期） | 类型系统与时间属性 |
-| [06 内置函数面与校验期改写](../../../06-内置函数面与校验期改写/site/html/06-内置函数面与校验期改写.html) | 横切（01 篇校验期 + 03 篇翻译期） | 函数面与校验期改写 |
