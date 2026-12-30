@@ -70,7 +70,7 @@
 <span class="mds-lab mds-in">SQL</span> <b>TUMBLE(TABLE orders, DESCRIPTOR(bidder), INTERVAL '5' MINUTES)</b>（descriptor 指向普通列）
 <pre>ERROR: The window function TUMBLE(...) requires the timecol to be TIMESTAMP or TIMESTAMP_LTZ,
 but is BIGINT.  Besides, the timecol must be a time attribute type in streaming mode.</pre>
-<div class="mds-who">窗口 TVF 的 descriptor 校验（SqlWindowTableFunction.checkTimeColumnDescriptorOperand :243-265）——流模式必须命中 05 篇的幽灵标记 TimeIndicatorRelDataType：先有时间属性（05 篇 §3），才有事件时间窗口（05 篇 §4.1 命运四）</div>
+<div class="mds-who">窗口 TVF 的 descriptor 校验（SqlWindowTableFunction.checkTimeColumnDescriptorOperand :243-265）——流模式必须命中 05 篇的幽灵标记 TimeIndicatorRelDataType：先有时间属性（05 篇 §2），才有事件时间窗口（05 篇 附录 C 命运四）</div>
 </div>
 
 <script>
