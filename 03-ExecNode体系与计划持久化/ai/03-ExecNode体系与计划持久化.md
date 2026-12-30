@@ -44,36 +44,84 @@ StreamPhysicalSink(table=[sink_q])
 
 ### 2.1 真机看 ExecNode 的样子：COMPILE PLAN
 
-本篇最硬的证据来自编译计划——`compilePlanSql` 产物即 ExecNodeGraph 的 JSON（真机 /opt/flink 1.19.2 逐字摘录，节选）：
+本篇最硬的证据来自编译计划——`compilePlanSql` 产物即 ExecNodeGraph 的 JSON（真机 /opt/flink 1.19.2 的输出，节选；为便于阅读调整了缩进与换行，内容未改动）：
 
 ```json
 {
-  "flinkVersion" : "1.19",
-  "nodes" : [ {
-    "id" : 1,
-    "type" : "stream-exec-table-source-scan_1",
-    "scanTableSource" : { "table" : { "identifier" : "`default_catalog`.`default_database`.`orders`",
-        "resolvedTable" : { "schema" : { "columns" : [ { "name" : "auction", "dataType" : "BIGINT" },
-              { "name" : "bidder", "dataType" : "BIGINT" }, { "name" : "price", "dataType" : "INT" } ] } } } },
-    "outputType" : "ROW<`auction` BIGINT, `bidder` BIGINT, `price` INT>"
-  }, {
-    "id" : 2,
-    "type" : "stream-exec-calc_1",
-    "projection" : [ { "kind" : "INPUT_REF", "inputIndex" : 0, "type" : "BIGINT" },
-      { "kind" : "CALL", "internalName" : "$+$1", "operands" : [
-          { "kind" : "INPUT_REF", "inputIndex" : 2, "type" : "INT" },
-          { "kind" : "LITERAL", "value" : 1, "type" : "INT NOT NULL" } ], "type" : "INT" } ],
-    "condition" : { "kind" : "CALL", "internalName" : "$=$1", "operands" : [
-        { "kind" : "INPUT_REF", "inputIndex" : 1, "type" : "BIGINT" },
-        { "kind" : "LITERAL", "value" : 3, "type" : "BIGINT NOT NULL" } ], "type" : "BOOLEAN" } }
-  }, {
-    "id" : 3, "type" : "stream-exec-sink_1",
-    "targetColumns" : [ [ 0 ], [ 1 ] ],
-    "inputChangelogMode" : [ "INSERT" ],
-    "inputProperties" : [ { "requiredDistribution" : { "type" : "UNKNOWN" },
-        "damBehavior" : "PIPELINED", "priority" : 0 } ] } ],
-  "edges" : [ { "source" : 1, "target" : 2, "shuffle" : { "type" : "FORWARD" }, "shuffleMode" : "PIPELINED" },
-             { "source" : 2, "target" : 3, "shuffle" : { "type" : "FORWARD" }, "shuffleMode" : "PIPELINED" } ]
+  "flinkVersion": "1.19",
+  "nodes": [
+    {
+      "id": 1,
+      "type": "stream-exec-table-source-scan_1",
+      "scanTableSource": {
+        "table": {
+          "identifier": "`default_catalog`.`default_database`.`orders`",
+          "resolvedTable": {
+            "schema": {
+              "columns": [
+                { "name": "auction", "dataType": "BIGINT" },
+                { "name": "bidder", "dataType": "BIGINT" },
+                { "name": "price", "dataType": "INT" }
+              ]
+            }
+          }
+        }
+      },
+      "outputType": "ROW<`auction` BIGINT, `bidder` BIGINT, `price` INT>"
+    },
+    {
+      "id": 2,
+      "type": "stream-exec-calc_1",
+      "projection": [
+        { "kind": "INPUT_REF", "inputIndex": 0, "type": "BIGINT" },
+        {
+          "kind": "CALL",
+          "internalName": "$+$1",
+          "operands": [
+            { "kind": "INPUT_REF", "inputIndex": 2, "type": "INT" },
+            { "kind": "LITERAL", "value": 1, "type": "INT NOT NULL" }
+          ],
+          "type": "INT"
+        }
+      ],
+      "condition": {
+        "kind": "CALL",
+        "internalName": "$=$1",
+        "operands": [
+          { "kind": "INPUT_REF", "inputIndex": 1, "type": "BIGINT" },
+          { "kind": "LITERAL", "value": 3, "type": "BIGINT NOT NULL" }
+        ],
+        "type": "BOOLEAN"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stream-exec-sink_1",
+      "targetColumns": [ [ 0 ], [ 1 ] ],
+      "inputChangelogMode": [ "INSERT" ],
+      "inputProperties": [
+        {
+          "requiredDistribution": { "type": "UNKNOWN" },
+          "damBehavior": "PIPELINED",
+          "priority": 0
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": 1,
+      "target": 2,
+      "shuffle": { "type": "FORWARD" },
+      "shuffleMode": "PIPELINED"
+    },
+    {
+      "source": 2,
+      "target": 3,
+      "shuffle": { "type": "FORWARD" },
+      "shuffleMode": "PIPELINED"
+    }
+  ]
 }
 ```
 
